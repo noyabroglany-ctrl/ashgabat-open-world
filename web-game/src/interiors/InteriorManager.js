@@ -54,8 +54,8 @@ export class InteriorManager{
  getInteriorInteraction(position){
   if(!this.active)return null;const c=this.active.center;
   const options=[
-   {action:'exit',label:'DAŞARY ÇYK',position:{x:c.x,z:c.z+4.55},range:1.6},
-   {action:'door',label:'GAPYNY AÇ / ÝAP',position:{x:c.x+2.15,z:c.z+4.95},range:1.6},
+   {action:'exit',label:'DAŞARY ÇYK',position:{x:c.x,z:c.z+4.65},range:1.8},
+   {action:'door',label:'GAPYNY AÇ / ÝAP',position:{x:c.x,z:c.z+5.05},range:1.7},
    ...this.active.items
   ];
   let best=null,distance=Infinity;
