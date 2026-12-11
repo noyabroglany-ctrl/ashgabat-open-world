@@ -14,6 +14,10 @@ import { AudioManager } from './audio/AudioManager.js';
 import { MiniMap } from './ui/MiniMap.js';
 import { VehicleHUD } from './ui/VehicleHUD.js';
 import { InteriorManager } from './interiors/InteriorManager.js';
+import { MissionEngine } from './progression/MissionEngine.js';
+import { EconomySystem } from './progression/EconomySystem.js';
+import { SaveSystem } from './progression/SaveSystem.js';
+import { NavigationSystem } from './progression/NavigationSystem.js';
 const root=document.querySelector('#game-root'),loading=document.querySelector('#loading'),countLabel=document.querySelector('#collect-count'),message=document.querySelector('#message'),complete=document.querySelector('#complete');
 const timeLabel=document.querySelector('#time-label'),timeButton=document.querySelector('#time-button'),speedButton=document.querySelector('#speed-button'),graphicsButton=document.querySelector('#graphics-button');
 const locationLabel=document.querySelector('#location-label'),stateLabel=document.querySelector('#player-state'),fpsLabel=document.querySelector('#fps-label');
@@ -43,6 +47,53 @@ graphicsButton.addEventListener('click',()=>{const levels=['low','medium','high'
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,0);const playerModel=new PlayerModel(player),playerController=new PlayerController(player,district,playerModel);
 const markers=[],markerMaterial=new THREE.MeshStandardMaterial({color:0xffd980,metalness:.25,roughness:.3});
 for(const [x,z] of [[-145,-145],[145,-145],[-145,145],[145,145],[50,50]]){const g=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(.8,.12,6,18),markerMaterial);ring.rotation.x=Math.PI/2;g.add(ring);const orb=new THREE.Mesh(new THREE.OctahedronGeometry(.42),markerMaterial);orb.position.y=.45;g.add(orb);g.position.set(x,1.4,z);scene.add(g);markers.push(g);}
+const economy=new EconomySystem(250),saveSystem=new SaveSystem();
+const missions=new MissionEngine([
+ {id:'collect-markers',title:'5 sany nyşany ýygna',reward:250,objectives:[{id:'markers',type:'collect',target:5}]},
+ {id:'meet-resident',title:'Bir ýaşaýjy bilen gepleş',reward:150,objectives:[{id:'conversation',type:'talk',target:1}]},
+ {id:'first-purchase',title:'Welosiped satyn al',reward:200,objectives:[{id:'purchase',type:'purchase',target:1}]}
+]);
+const navigation=new NavigationSystem(markers.map((marker,index)=>({id:'marker-'+index,name:'Nyşan '+(index+1),x:marker.position.x,z:marker.position.z})));
+let ownedItems=[];
+function updateProgressHUD(){
+ const active=missions.active;
+ document.querySelector('#money-label').textContent='MANAT: '+economy.balance+' TMT';
+ document.querySelector('#mission-label').textContent=active?'WEZIPE: '+active.title:'WEZIPE: Hemmesi tamamlandy';
+ const nav=navigation.read(player.position);
+ document.querySelector('#nav-label').textContent=nav?'UGUR: '+nav.waypoint.name+' · '+Math.round(nav.distance)+' m':'UGUR: —';
+ document.querySelector('#buy-bike-button').disabled=ownedItems.includes('bike');
+}
+function applyMissionProgress(type,amount=1){
+ const before=missions.claimedRewards();
+ missions.record(type,amount);
+ const reward=missions.claimedRewards()-before;
+ if(reward>0){economy.add(reward);message.textContent='Wezipe sylagy: +'+reward+' TMT';}
+ updateProgressHUD();
+}
+function captureSave(){
+ return {player:{x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y},found,economy:economy.serialize(),missions:missions.serialize(),ownedItems:[...ownedItems],savedAt:Date.now()};
+}
+function restoreSave(){
+ const data=saveSystem.load();
+ if(!data||!data.player||!Number.isFinite(data.player.x)||!Number.isFinite(data.player.z)||!Number.isInteger(data.found)||data.found<0||data.found>5||!economy.restore(data.economy)||!missions.restore(data.missions))return false;
+ player.position.set(THREE.MathUtils.clamp(data.player.x,-244,244),Number.isFinite(data.player.y)?data.player.y:0,THREE.MathUtils.clamp(data.player.z,-244,244));
+ player.rotation.y=Number.isFinite(data.player.yaw)?data.player.yaw:0;
+ found=data.found;ownedItems=Array.isArray(data.ownedItems)?data.ownedItems.filter(x=>typeof x==='string'):[];
+ markers.forEach((marker,index)=>marker.visible=index>=found);
+ countLabel.textContent=found+' / 5';
+ updateProgressHUD();
+ return true;
+}
+navigation.setWaypoint('marker-0');
+restoreSave();
+document.querySelector('#save-button').addEventListener('click',()=>{message.textContent=saveSystem.save(captureSave())?'Oýun ýatda saklandy.':'Ýatda saklamak başartmady.';});
+document.querySelector('#load-button').addEventListener('click',()=>{message.textContent=restoreSave()?'Ýatda saklanan oýun ýüklendi.':'Saklanan oýun tapylmady ýa-da nädogry.';});
+document.querySelector('#buy-bike-button').addEventListener('click',()=>{
+ if(economy.buy('bike',180)){ownedItems.push('bike');applyMissionProgress('purchase');message.textContent='Welosiped satyn alyndy. Ulag kolleksiýaňyzda saklandy.';}
+ else message.textContent='Satyn almak üçin 180 TMT gerek ýa-da ol eýýäm satyn alyndy.';
+ updateProgressHUD();
+});
+
 const benches=[];for(const [x,z] of [[39,39],[61,39],[39,61],[61,61]]){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const mat=new THREE.MeshStandardMaterial({color:0x8b7658,roughness:.8}),seat=new THREE.Mesh(new THREE.BoxGeometry(2,.18,.62),mat),back=new THREE.Mesh(new THREE.BoxGeometry(2,.65,.15),mat);seat.position.y=.65;g.add(seat);back.position.set(0,1,-.22);g.add(back);benches.push({position:{x,z},group:g,label:'OTURGYÇDA OTUR'});}
 const doorPivot=new THREE.Group();doorPivot.position.set(-32.5,0,33.5);scene.add(doorPivot);const doorFrame=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.6,.18),new THREE.MeshStandardMaterial({color:0xd5c2a0,roughness:.7}));doorFrame.position.set(-33.1,1.3,33.5);scene.add(doorFrame);const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.35,.12),new THREE.MeshStandardMaterial({color:0x76583e,roughness:.7}));door.position.set(.62,1.2,0);doorPivot.add(door);
 let doorOpen=false,isSitting=false,activeVehicle=null,busPassenger=null,found=0,yaw=0,pitch=.24,running=false;
@@ -53,16 +104,16 @@ function focusPosition(){return activeVehicle?.root.position??busPassenger?.root
 function safeVehicleExit(vehicle,side=1){const yaw=vehicle.root.rotation.y,forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const candidates=[vehicle.root.position.clone().addScaledVector(forward,-3).addScaledVector(right,side*1.8),vehicle.root.position.clone().addScaledVector(right,side*3),vehicle.root.position.clone().addScaledVector(forward,-4)];for(const p of candidates){p.y=0;if(Math.abs(p.x)<241&&Math.abs(p.z)<241&&!district.collides(p,.65))return p;}return candidates[2].set(vehicle.root.position.x,0,vehicle.root.position.z-4);}
 function locationName(p){if(p.x>15&&p.x<85&&p.z>15&&p.z<85)return 'Merkezi seýilgäh';const east=p.x>50?'Gündogar':p.x< -50?'Günbatar':'Merkezi',north=p.z< -50?'Demirgazyk':p.z>50?'Günorta':'merkez';return east+' '+north+' etraby';}
 function updateCamera(dt){const followed=activeVehicle?.root??busPassenger?.root??player,height=activeVehicle||busPassenger?2.25:1.45,distance=activeVehicle||busPassenger?10:7.2;target.set(followed.position.x,followed.position.y+height,followed.position.z);const horizontal=Math.cos(pitch)*distance;desiredCamera.set(target.x+Math.sin(yaw)*horizontal,target.y+Math.sin(pitch)*distance+1.1,target.z+Math.cos(yaw)*horizontal);const direction=desiredCamera.clone().sub(target);raycaster.set(target,direction.clone().normalize());raycaster.far=direction.length();const hits=interiorManager?.active?raycaster.intersectObject(interiorManager.active.root,true):raycaster.intersectObjects(collidableMeshes,false);if(hits.length)desiredCamera.copy(target).addScaledVector(direction.normalize(),Math.max(1.25,hits[0].distance-.35));camera.position.lerp(desiredCamera,1-Math.pow(.001,dt));camera.lookAt(target);}
-function updatePlayer(dt){if(!activeVehicle&&!busPassenger&&!isSitting&&!interiorManager?.isRidingElevator)playerController.update(dt,{yaw,input,running});if(isSitting&&(Math.abs(input.x)+Math.abs(input.y)>.2)){isSitting=false;player.position.y=playerController.floorY??0;}for(let i=0;i<markers.length;i++){const marker=markers[i];if(!marker.visible)continue;marker.rotation.y+=dt*1.1;marker.position.y=1.4+Math.sin(clock.elapsedTime*2+i)*.18;if(marker.position.distanceTo(player.position)<2.6&&!activeVehicle&&!busPassenger&&!interiorManager?.active){marker.visible=false;found++;countLabel.textContent=found+' / 5';message.textContent='Nyşan tapyldy! '+found+'/5';if(found===5)complete.hidden=false;}}}
+function updatePlayer(dt){if(!activeVehicle&&!busPassenger&&!isSitting&&!interiorManager?.isRidingElevator)playerController.update(dt,{yaw,input,running});if(isSitting&&(Math.abs(input.x)+Math.abs(input.y)>.2)){isSitting=false;player.position.y=playerController.floorY??0;}for(let i=0;i<markers.length;i++){const marker=markers[i];if(!marker.visible)continue;marker.rotation.y+=dt*1.1;marker.position.y=1.4+Math.sin(clock.elapsedTime*2+i)*.18;if(marker.position.distanceTo(player.position)<2.6&&!activeVehicle&&!busPassenger&&!interiorManager?.active){marker.visible=false;found++;countLabel.textContent=found+' / 5';applyMissionProgress('collect');const nextMarker=markers.findIndex((m,index)=>index>=found&&m.visible);if(nextMarker>=0)navigation.setWaypoint('marker-'+nextMarker);else navigation.clear();message.textContent='Nyşan tapyldy! '+found+'/5';if(found===5)complete.hidden=false;}}}
 function addInteraction(position,label,range,activate){interactions.register({position,label,range,activate});}
 function updateInteractions(){interactions.clear();if(interiorManager?.active){const item=interiorManager.getInteriorInteraction(player.position);if(item)addInteraction(item.position,item.label,item.range,()=>{const result=interiorManager.activate(item,player,playerController,{exteriorDistrict:district,setYaw:v=>yaw=v,setPitch:v=>pitch=v});if(item.action==='sit')isSitting=true;if(item.action==='exit')isSitting=false;return result;});}else if(!activeVehicle&&!busPassenger){const buildingAction=interiorManager?.getExteriorInteraction(player.position);if(buildingAction)addInteraction(buildingAction.position,buildingAction.label,buildingAction.range,()=>{isSitting=false;return buildingAction.activate(player,playerController,{yaw:()=>yaw,setYaw:v=>yaw=v,setPitch:v=>pitch=v});});const vehicle=traffic.nearest(player.position,5.8);if(vehicle)addInteraction(vehicle.root.position,vehicle.type==='bus'?'AWTOBUSA MÜN':'ULAGA MÜN',5.8,()=>{if(vehicle.type==='bus'){busPassenger=vehicle;player.visible=false;vehicleHUD.setPassenger(true);message.textContent='Awtobusda ýolagçy hökmünde şäheri synlaň.';return 'Awtobusa mündüňiz.';}activeVehicle=traffic.enter(vehicle);player.visible=false;vehicleHUD.setDriving(true,vehicle.type==='taxi'?'TAKSI':'ULAG');message.textContent='Ulag dolandyryşy işjeň.';return 'Ulagyň içine mündüňiz.';});
- const npc=npcs.getNearest(player.position,3.4);if(npc)addInteraction(npc.root.position,'GEPLENIŞ',3.4,()=>npc.talk());
+ const npc=npcs.getNearest(player.position,3.4);if(npc)addInteraction(npc.root.position,'GEPLENIŞ',3.4,()=>{const result=npc.talk();applyMissionProgress('talk');return result;});
  const bench=benches.find(b=>Math.hypot(b.position.x-player.position.x,b.position.z-player.position.z)<2.8);if(bench)addInteraction(bench.position,bench.label,2.8,()=>{isSitting=!isSitting;player.position.set(bench.position.x+1.8,0,bench.position.z);player.rotation.y=Math.PI/2;message.textContent=isSitting?'Oturgyçda dynç alýarsyňyz.':'Hereket edip bilersiňiz.';return isSitting?'Oturgyçda oturdyňyz.':'Ýerinden turduňyz.';});
  if(Math.hypot(-32.5-player.position.x,33.5-player.position.z)<3.2)addInteraction({x:-32.5,z:33.5},'DÜKANYŇ GAPYSY',3.2,()=>{doorOpen=!doorOpen;doorPivot.rotation.y=doorOpen?-.95:0;return doorOpen?'Dükanyň gapysy açyldy.':'Dükanyň gapysy ýapyldy.';});}
  const current=interactions.update(player.position);vehicleHUD.setInteraction(current?.label??'HEREKET',Boolean(current)&&!activeVehicle&&!busPassenger);}
-function updateHUD(){const position=focusPosition(),inside=interiorManager?.active;locationLabel.textContent=inside?inside.name+' · '+(inside.floorIndex+1)+'-nji gat':locationName(position);document.querySelector('#mini-map').style.display='';stateLabel.textContent=activeVehicle?'Ulag sürýär':busPassenger?'Awtobusda ýolagçy':isSitting?'Dynç alýar':inside?'Binanyň içinde':'Pyýada';vehicleHUD.updateSpeed(activeVehicle?.speed??busPassenger?.speed??0);if(inside)miniMap.updateInterior(position,inside,inside.floorIndex);else miniMap.update(position,traffic.vehicles.map(e=>e.vehicle),buses.stops);}
-let fpsFrames=0,fpsTime=0;
-function animate(){requestAnimationFrame(animate);const now=performance.now();performanceMonitor.recordFrame(now);const dt=Math.min(clock.getDelta(),.04),focus=focusPosition();dayNight.update(dt);trafficLights.update(dt);traffic.update(dt,focus);buses.update(dt);npcs.update(dt,focus);interiorManager?.update(dt);updatePlayer(dt);updateInteractions();updateCamera(dt);updateHUD();audio.updateVehicle(activeVehicle?.speed??0);fpsFrames++;fpsTime+=dt;if(fpsTime>=1){const fps=Math.round(fpsFrames/fpsTime);fpsLabel.textContent=fps+' FPS';if(fps<24&&graphicsQuality==='high')setGraphicsQuality('medium');fpsFrames=0;fpsTime=0;}if(!diagnosticsPanel.hidden&&now-diagnosticsLastRefresh>1000){refreshDiagnostics();diagnosticsLastRefresh=now;}district.update(camera);renderer.render(scene,camera);}
+function updateHUD(){const position=focusPosition(),inside=interiorManager?.active;locationLabel.textContent=inside?inside.name+' · '+(inside.floorIndex+1)+'-nji gat':locationName(position);document.querySelector('#mini-map').style.display='';stateLabel.textContent=activeVehicle?'Ulag sürýär':busPassenger?'Awtobusda ýolagçy':isSitting?'Dynç alýar':inside?'Binanyň içinde':'Pyýada';vehicleHUD.updateSpeed(activeVehicle?.speed??busPassenger?.speed??0);if(inside)miniMap.updateInterior(position,inside,inside.floorIndex);else miniMap.update(position,traffic.vehicles.map(e=>e.vehicle),buses.stops);updateProgressHUD();}
+let fpsFrames=0,fpsTime=0,saveElapsed=0;
+function animate(){requestAnimationFrame(animate);const now=performance.now();performanceMonitor.recordFrame(now);const dt=Math.min(clock.getDelta(),.04),focus=focusPosition();saveElapsed+=dt;if(saveElapsed>=8){saveElapsed=0;saveSystem.save(captureSave());}dayNight.update(dt);trafficLights.update(dt);traffic.update(dt,focus);buses.update(dt);npcs.update(dt,focus);interiorManager?.update(dt);updatePlayer(dt);updateInteractions();updateCamera(dt);updateHUD();audio.updateVehicle(activeVehicle?.speed??0);fpsFrames++;fpsTime+=dt;if(fpsTime>=1){const fps=Math.round(fpsFrames/fpsTime);fpsLabel.textContent=fps+' FPS';if(fps<24&&graphicsQuality==='high')setGraphicsQuality('medium');fpsFrames=0;fpsTime=0;}if(!diagnosticsPanel.hidden&&now-diagnosticsLastRefresh>1000){refreshDiagnostics();diagnosticsLastRefresh=now;}district.update(camera);renderer.render(scene,camera);}
 animate();loading.remove();
 const times=[7.5,12,17.5,21.5,2.5];let timeIndex=1,speedIndex=0;timeButton.addEventListener('click',()=>{timeIndex=(timeIndex+1)%times.length;dayNight.setTime(times[timeIndex]);});const speeds=[.025,.07,.16];speedButton.addEventListener('click',()=>{speedIndex=(speedIndex+1)%speeds.length;dayNight.setSpeed(speeds[speedIndex]);speedButton.textContent=['1×','3×','6×'][speedIndex];});
 const zone=document.querySelector('#joystick-zone'),base=document.querySelector('#joystick-base'),stick=document.querySelector('#joystick-stick');let joyPointer=null,lookPointer=null,lastX=0,lastY=0;
