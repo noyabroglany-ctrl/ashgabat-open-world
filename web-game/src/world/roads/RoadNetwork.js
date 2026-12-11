@@ -3,19 +3,17 @@ export const ROAD_WIDTH = 15;
 export const SIDEWALK_WIDTH = 3.2;
 export const ROAD_CENTERS = Object.freeze([-200, -100, 0, 100, 200]);
 
-function makeSegments(centers, bounds = CITY_BOUNDS, exclusion = ROAD_WIDTH / 2 + SIDEWALK_WIDTH) {
-  const segments = [];
-  for (const center of centers) {
-    let cursor = -bounds;
-    for (const crossing of centers) {
-      const start = Math.max(-bounds, crossing - exclusion);
-      const end = Math.min(bounds, crossing + exclusion);
-      if (start - cursor > 0.05) segments.push({ center, start: cursor, end: start });
-      cursor = Math.max(cursor, end);
-    }
-    if (bounds - cursor > 0.05) segments.push({ center, start: cursor, end: bounds });
+function makeSegmentRanges(centers, bounds = CITY_BOUNDS, exclusion = ROAD_WIDTH / 2 + SIDEWALK_WIDTH) {
+  const ranges = [];
+  let cursor = -bounds;
+  for (const crossing of centers) {
+    const start = Math.max(-bounds, crossing - exclusion);
+    const end = Math.min(bounds, crossing + exclusion);
+    if (start - cursor > 0.05) ranges.push({ start: cursor, end: start });
+    cursor = Math.max(cursor, end);
   }
-  return segments;
+  if (bounds - cursor > 0.05) ranges.push({ start: cursor, end: bounds });
+  return ranges;
 }
 
 export function createRoadNetworkLayout() {
@@ -25,32 +23,24 @@ export function createRoadNetworkLayout() {
   const crosswalks = [];
   const stopLines = [];
   const centerDashes = [];
+  const ranges = makeSegmentRanges(centers);
 
   for (const center of centers) {
     for (const side of [-1, 1]) {
       const offset = ROAD_WIDTH / 2 + SIDEWALK_WIDTH / 2;
-      for (const segment of makeSegments(centers)) {
-        sidewalks.push({
-          axis: 'z', x: center + side * offset,
-          start: segment.start, end: segment.end
-        });
-        sidewalks.push({
-          axis: 'x', z: center + side * offset,
-          start: segment.start, end: segment.end
-        });
+      for (const segment of ranges) {
+        sidewalks.push({ axis: 'z', x: center + side * offset, ...segment });
+        sidewalks.push({ axis: 'x', z: center + side * offset, ...segment });
       }
     }
 
     for (const crossing of centers) {
-      for (const sx of [-1, 1]) {
-        for (const sz of [-1, 1]) {
-          corners.push({
-            x: center + sx * (ROAD_WIDTH / 2 + SIDEWALK_WIDTH / 2),
-            z: crossing + sz * (ROAD_WIDTH / 2 + SIDEWALK_WIDTH / 2)
-          });
-        }
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        corners.push({
+          x: center + sx * (ROAD_WIDTH / 2 + SIDEWALK_WIDTH / 2),
+          z: crossing + sz * (ROAD_WIDTH / 2 + SIDEWALK_WIDTH / 2)
+        });
       }
-
       for (const side of [-1, 1]) {
         crosswalks.push({ axis: 'x', center, crossing, offset: side * 9.2 });
         crosswalks.push({ axis: 'z', center, crossing, offset: side * 9.2 });
@@ -59,10 +49,10 @@ export function createRoadNetworkLayout() {
       }
     }
 
-    for (let z = -240; z <= 240; z += 12) {
-      if (centers.some(c => Math.abs(z - c) < 13)) continue;
-      centerDashes.push({ axis: 'z', center, along: z });
-      centerDashes.push({ axis: 'x', center, along: z });
+    for (let along = -240; along <= 240; along += 12) {
+      if (centers.some(c => Math.abs(along - c) < 13)) continue;
+      centerDashes.push({ axis: 'z', center, along });
+      centerDashes.push({ axis: 'x', center, along });
     }
   }
 
