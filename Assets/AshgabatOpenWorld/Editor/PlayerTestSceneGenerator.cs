@@ -162,7 +162,11 @@ namespace AshgabatOpenWorld.Editor
             SerializedObject movementData = new SerializedObject(movement);
             movementData.FindProperty("groundCheck").objectReferenceValue = ground.transform;
             movementData.ApplyModifiedPropertiesWithoutUndo();
-            root.AddComponent<PlayerAnimationController>();
+            PlayerAnimationController animationController = root.AddComponent<PlayerAnimationController>();
+            SerializedObject animationData = new SerializedObject(animationController);
+            animationData.FindProperty("animator").objectReferenceValue = animator;
+            animationData.FindProperty("movement").objectReferenceValue = movement;
+            animationData.ApplyModifiedPropertiesWithoutUndo();
             root.AddComponent<PlayerController>();
 
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
@@ -224,7 +228,7 @@ namespace AshgabatOpenWorld.Editor
                 new Keyframe(duration * 0.5f, 0.9f + amplitude),
                 new Keyframe(duration, 0.9f));
             clip.SetCurve(string.Empty, typeof(Transform), "localPosition.y", curve);
-            clip.wrapMode = WrapMode.Loop;
+            clip.wrapMode = (name == "Jump" || name == "Land") ? WrapMode.Once : WrapMode.Loop;
             AssetDatabase.CreateAsset(clip, Root + "/Animations/" + name + ".anim");
             return clip;
         }
