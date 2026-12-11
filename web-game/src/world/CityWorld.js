@@ -23,6 +23,7 @@ const mats = {
   flowerA: material(0xc96f77),
   flowerB: material(0xe6c16c),
 };
+mats.glass.side = THREE.DoubleSide;
 
 function mesh(geometry, mat, parent, x = 0, y = 0, z = 0) {
   const item = new THREE.Mesh(geometry, mat);
@@ -134,8 +135,9 @@ export class BuildingManager {
       }
       for (let wz = -d / 2 + 1.5; wz < d / 2 - 0.8; wz += 2.7) {
         dummy.position.set(w / 2 + 0.065, floor * 3.15 + 0.3, wz);
-        dummy.updateMatrix(); windows.push(dummy.matrix.clone());
+        dummy.rotation.y = Math.PI / 2; dummy.updateMatrix(); windows.push(dummy.matrix.clone());
         dummy.position.x = -w / 2 - 0.065; dummy.updateMatrix(); windows.push(dummy.matrix.clone());
+        dummy.rotation.y = 0;
       }
     }
     const facade = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.25, 1.65), mats.glass, windows.length);
