@@ -29,7 +29,9 @@ test('NPC animation state reports unavailable clips without throwing', () => {
   const idle = new THREE.AnimationClip('Idle-loop', 1, [
     new THREE.NumberKeyframeTrack('.position[y]', [0, 1], [0, 0.1])
   ]);
-  upgradeInteriorNPCs(npcs, { scene: new THREE.Group(), animations: [idle] }, 'low');
+  const template = new THREE.Group();
+  template.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial()));
+  upgradeInteriorNPCs(npcs, { scene: template, animations: [idle] }, 'low');
   assert.equal(setInteriorNPCState(npcs[0], 'talk'), false);
   assert.equal(setInteriorNPCState(npcs[0], 'idle'), true);
 });
