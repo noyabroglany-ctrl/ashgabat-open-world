@@ -103,3 +103,15 @@ A committed source scaffold is not a verified playable game. Do not claim a succ
 - Added modular vehicle configuration, fixed-step movement, collision response, touch input, follow camera, optional procedural engine audio and vehicle ownership manager.
 - Extended the existing traffic vehicle controller and manager without replacing the player controller or district systems.
 - Automated test/build verification and physical-device status are recorded in the Stage 3 vehicle documentation.
+
+
+## Stage 5 — enterable building interiors (completion pass in progress)
+
+- Six building categories are selected from matching procedural city records: local shop, apartment, office, restaurant, mall and high-rise hotel.
+- Interior spaces are generated on demand. Apartment layouts now include partition walls, collision boundaries, living/sleeping/kitchen/bathroom zones and bathroom fixtures.
+- Added procedural shopkeepers, restaurant workers/customers, office staff and hotel reception figures with lightweight idle motion. These are low-poly procedural NPCs, not skeletal GLB characters.
+- Office and hotel elevator panels lazily generate up to three floors and switch the player/camera to the selected floor. The PlayerController now uses interior movement bounds beyond the outdoor 500×500 coordinate clamp and supports floor-aware jumping.
+- Entry door must be opened before leaving; exit restores the saved outdoor position and movement collision provider.
+- Added demonstration shop product selection, basket and checkout total; no real payment. Restaurant menu remains demonstration-only.
+- Added indoor minimap and floor label, interior NPC updates, quality-aware materials/lighting and disposal of loaded floor geometry on exit.
+- Stage 5 follow-up source commit and CI verification are recorded in the latest GitHub Actions run. Physical Android runtime, sustained FPS, thermal and memory profiling remain unverified.

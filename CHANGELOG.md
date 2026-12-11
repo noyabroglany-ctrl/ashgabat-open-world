@@ -65,3 +65,17 @@
 ## 2026-12-11 — Vehicle System Stage 3
 - Added configurable fixed-step vehicle movement, touch controls, third-person vehicle camera, collision response, gear/speed HUD and optional Web Audio vehicle tone.
 - Extended traffic vehicle classes and added automated vehicle-system tests.
+
+
+## 2026-12-11 — Stage 5 building interiors completion pass
+
+- Corrected the player world-coordinate clamp for streamed interiors and added floor-aware jump/landing.
+- Selected enterable buildings by actual procedural category instead of arbitrary record indices.
+- Added apartment room partitions, collision barriers, bathroom fixtures and improved furniture collision bounds.
+- Added procedural idle NPC figures for shops, restaurants, offices and hotels.
+- Added lazily generated office/hotel floors with working floor selection, up to three levels.
+- Fixed entrance door/exit flow and require the door to be open before leaving.
+- Added demonstration product selection, shopping basket and checkout total; no payment integration.
+- Added indoor minimap/floor label and quality-aware interior lighting/materials.
+- Added automated tests for interior lifecycle, movement bounds, floor height, room partitions, NPCs and indoor minimap.
+- Physical Android testing remains pending; no device FPS or memory result is claimed.

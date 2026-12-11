@@ -77,3 +77,21 @@
 - [ ] Verify vehicle controls and safe enter/exit on Android device.
 - [ ] Tune per-vehicle handling using real gameplay feedback.
 - [ ] Validate vehicle-to-building and vehicle-to-vehicle collision in the running game.
+
+
+## Stage 5 — building interiors and interaction
+
+- [x] Select six real procedural building records by building category.
+- [x] Add lazy procedural interior generation for shop, apartment, office, restaurant, mall and hotel.
+- [x] Add apartment room partitions, bathroom furniture and interior collision.
+- [x] Add reusable furniture and more accurate furniture collision bounds.
+- [x] Add procedural shopkeeper, restaurant worker/customer, office staff and hotel receptionist figures.
+- [x] Add demonstration shop product selection, basket and checkout total; no real payments.
+- [x] Add restaurant menu and seat interactions.
+- [x] Add office/hotel elevator with lazy generation and up to three usable floors.
+- [x] Fix player coordinate clamp and floor-aware jump/landing inside streamed interiors.
+- [x] Gate building exit behind the entrance door interaction and restore the outdoor player state.
+- [x] Keep minimap visible and render an indoor floor plan.
+- [x] Apply graphics quality and DayNight settings to loaded interior floors.
+- [x] Add automated tests for category selection, lazy floor loading, exit gating, movement bounds, floor jumping, apartment partitions, NPCs and indoor minimap.
+- [ ] Install on Samsung Galaxy A17 and test touch interactions, collision, floor switching, memory disposal and sustained performance.

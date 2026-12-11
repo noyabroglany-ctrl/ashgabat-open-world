@@ -3,3 +3,9 @@
 #vehicle-panel{flex-wrap:wrap;max-width:calc(100vw - 24px);justify-content:center}#vehicle-panel span{white-space:nowrap}#vehicle-panel button{font-size:9px;padding:8px 10px}@media(orientation:landscape) and (max-height:520px){#vehicle-panel{top:calc(6px + env(safe-area-inset-top));gap:6px;padding:5px 8px}#vehicle-panel button{padding:6px 8px}#vehicle-controls{bottom:calc(10px + env(safe-area-inset-bottom))}}
 
 .interior-panel{position:absolute;z-index:18;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,340px);padding:18px;border:1px solid #e4c57c88;border-radius:14px;background:#101923ed;color:#fff;box-shadow:0 12px 38px #0009;pointer-events:auto;white-space:pre-line}.interior-panel strong{display:block;color:#e6c77f;font-size:16px;margin-bottom:10px}.interior-panel p{font-size:13px;line-height:1.6;color:#e1e6e8}.interior-panel button{border:0;border-radius:8px;background:#9b7438;color:#fff;padding:10px 18px;font-weight:800;float:right}
+
+.interior-panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:min(88vw,360px);max-height:72vh;overflow:auto;padding:18px;border:1px solid #e4c57c88;border-radius:14px;background:#101923f2;color:#fff;box-shadow:0 12px 38px #000b;pointer-events:auto;white-space:pre-line}
+.interior-panel strong{display:block;color:#e6c77f;font-size:16px;margin-bottom:10px}
+.interior-panel p{font-size:13px;line-height:1.6;color:#e1e6e8}
+.interior-panel button{border:0;border-radius:8px;background:#9b7438;color:#fff;padding:10px 14px;font-weight:800;margin:4px;float:none}
+.interior-panel .floor-button{display:block;width:100%;text-align:left;background:#263947;border:1px solid #73828d}
