@@ -27,3 +27,11 @@ Sources:
 - Glass, metal, water and foliage materials are created with Three.js material classes and project-defined parameters.
 - Landmark forms are original Ashgabat-inspired designs, not claimed to be accurate copies of a specific real building or monument.
 - Runtime texture canvases are 128×128 pixels per map and shared through material reuse; no large external texture pack is included.
+
+
+## Stage 3 living city assets
+
+- NPC bodies, clothing, heads, limbs, cars, taxis, bus, truck, traffic lights, bus stop signs and interaction props are generated procedurally by project JavaScript using Three.js geometry and materials.
+- No third-party vehicle, pedestrian, traffic-light, bus-stop or environment model files are downloaded or bundled by Stage 3.
+- City ambience and engine sound are synthesized at runtime with the browser Web Audio API oscillators and filters. No recorded sound effects, songs or music files are used.
+- The Stage 3 procedural assets are original project-generated prototypes; no external asset license is required for those generated elements.

@@ -2,9 +2,9 @@
 
 Last updated: 2026-12-11
 
-## Active milestone: Stage 3 — Ashgabat-inspired district (Three.js)
+## Active implementation: Stage 3 — Living City (Three.js)
 
-Status: **Stage 3 source committed and Android debug APK build succeeded in GitHub Actions.** This is the active Three.js implementation, not a Unity Scene.
+Status: **Stage 2 source and Android debug APK are verified in CI; Stage 3 Living City source is being added on the same active Three.js branch.** Stage 3 CI verification is recorded below.
 
 - Active branch: `web-game-threejs`; Unity source remains preserved and untouched as the legacy implementation.
 - Map footprint: 500 × 500 world units/metres, with a 5-by-5 road grid, asphalt avenues, sidewalks, lane markings and instanced crosswalk markings.
@@ -22,7 +22,7 @@ Status: **Stage 3 source committed and Android debug APK build succeeded in GitH
 
 - No Unity Editor is available here. No Unity `Ashgabat_District_01` Scene, Unity Prefabs, URP asset, baked lighting, LOD Groups or Unity occlusion-culling data were generated.
 - This is a procedural Three.js environment, not photogrammetry or detailed imported 3D landmark assets. No accurate real-world street layout is claimed.
-- Building interiors, usable doors, traffic lights with signal logic, traffic AI and pedestrian AI are not implemented.
+- Stage 3 adds prototype pedestrian AI, vehicle traffic, traffic-light phases and a demonstration shop-door interaction. Full building interiors and high-fidelity simulation remain unimplemented.
 - Collision and camera-obstruction code are committed but still require interactive runtime testing; player movement on every street, door alignment and all building boundaries are not yet certified.
 - APK build is verified by CI, but the APK has not been installed or tested on a phone. No Galaxy A17 performance test, 30–60 FPS result or touch-latency result is claimed.
 - No texture compression or baked global illumination applies to the current procedural material setup. No reflection-probe system is included.
@@ -68,4 +68,31 @@ A committed source scaffold is not a verified playable game. Do not claim a succ
 - Added original Ashgabat-inspired marble tower, monumental arch and upgraded fountain. These are stylistic original designs, not exact or surveyed replicas of named landmarks.
 - Added LOW / MEDIUM / HIGH graphics presets. Pixel ratio, facade detail visibility, vegetation instance count and optional directional shadow map are adjusted at runtime; preference is stored locally.
 - No third-party city models or texture files were imported. PBR maps are generated in code. Stage 1 Ara 3D Gen character pipeline remains unchanged.
-- Verification for this stage is pending until the new GitHub Actions run completes. No Samsung Galaxy A17 runtime or FPS result is claimed.
+- Stage 2 verification completed in GitHub Actions run #18: tests, Vite build, Capacitor Android generation, Gradle APK build and artifact upload succeeded. No Samsung Galaxy A17 runtime or FPS result is claimed.
+
+
+## Stage 3 — Living City prototype (source committed; CI verification pending)
+
+- Active branch: `web-game-threejs`; parent source is Stage 2 commit `60b9153c947d168cf35f646670a0d1a6ac8422da`. No Unity files, `main` branch or repository structure were changed.
+- NPC pool: 20 procedural humanoid instances; LOW / MEDIUM / HIGH activates 7 / 13 / 20. States include walking, running, idle, waiting, sitting, talking, turning and looking. NPCs use sidewalk loops, red-light crossing waits, building checks, local separation and distance-based visibility.
+- Traffic pool: 9 procedural vehicles; LOW / MEDIUM / HIGH activates 3 / 6 / 9. Types include car, taxi, bus and truck. Waypoint loops, acceleration/braking, steering, signal response, following distance, simple vehicle separation and building collision checks are implemented.
+- Traffic lights: procedural signals at the 5 × 5 road intersections share a synchronized north/south, yellow transition and east/west cycle. Pedestrian crossing logic waits for the designated crossing phase.
+- Bus: one bus follows a fixed waypoint route and has three marked stops. Stop dwell and a simulated passenger counter are included. Player passenger mode follows the bus camera and supports exit.
+- Player vehicles: nearby cars/taxis can be entered, driven and exited. Mobile controls replace pedestrian controls while driving; acceleration, reverse, steering and braking are supported.
+- Interactions: NPC greeting, park bench sit/stand, shop-door toggle, board bus and enter vehicle. The door is a visual interaction only; no furnished building interior is included.
+- HUD: mini-map with road grid, simplified building marks, park, bus stops, vehicles and player; current location/state/time, FPS, vehicle speed and interaction prompt.
+- Audio: AudioManager generates low-level ambience and a vehicle engine tone with Web Audio oscillators. No third-party audio files or music are included.
+- Day/night: street lamps remain controlled by CityLighting; vehicle headlight and tail-light emissive intensity follows daylight.
+- Performance: pooled NPC/vehicle objects, quality-based active counts, distance culling, reusable procedural materials and a HIGH-to-MEDIUM fallback when sampled FPS is below 24. Existing Stage 2 InstancedMesh city assets remain intact.
+- Automated tests cover navigation routes/crossings, NPC conversation state, signal phases, vehicle acceleration and interaction selection. GitHub Actions Vite/Gradle/APK results are pending until the Stage 3 workflow completes.
+
+### Stage 3 verification boundary and known limitations
+
+- Source-level implementation is not a substitute for runtime play testing. The new GitHub Actions run must pass tests, Vite build, Capacitor generation, Gradle APK build and artifact upload before the APK is marked built.
+- No Samsung Galaxy A17 installation, frame-rate measurement, thermal test, touch latency test, camera/joystick test or visual QA has been performed.
+- NPCs are lightweight procedural mesh characters with procedural limb motion, not rigged human GLBs. Route selection uses prebuilt sidewalk loops rather than a full navigation mesh/A* city graph.
+- Traffic follows a small set of fixed waypoint loops; intersection priority, signal visuals, vehicle dimensions and collision response are simplified game logic.
+- Bus passenger changes are simulated; no individual boarding animation or passenger seat system is implemented.
+- The demonstration shop door does not open a furnished building interior.
+- Audio is synthesized low-level ambience and engine tone, not realistic recorded city audio.
+- Physical FPS and collision reliability are unverified. Do not claim a target FPS until measured on-device.

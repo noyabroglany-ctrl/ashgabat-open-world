@@ -6,15 +6,15 @@ An original Android 3D open-world prototype set in an Ashgabat-inspired city.
 
 The active Android implementation is in `web-game/`, using Three.js, Vite and Capacitor 7. Unity source remains preserved in the repository as a legacy implementation and is not the active build path.
 
-## Stage 3 environment
+## Stage 3 — living city prototype
 
-- 500 × 500 procedural Ashgabat-inspired district.
-- Road grid, sidewalks, lane markings and crosswalks.
-- Varied marble-style residential, shop, cafe, mall and civic building shells.
-- Park with paths, fountain, trees, benches and flowers.
-- Day/night cycle with adjustable time progression and automatic street-lamp glow.
-- Existing third-person placeholder and mobile touch controls retained.
-- Basic building collision and camera obstruction handling.
+- Preserves the 500 × 500 city, Stage 1 character, Stage 2 architecture, day/night system and landscape touch controls.
+- Pooled pedestrian NPCs with procedural walk/run/idle/wait/sit/talk/turn/look states, sidewalk route loops, crossing waits, building checks and local separation.
+- Pooled taxi, car, bus and truck models following waypoint loops; shared signal phases, basic speed control, vehicle spacing and building/vehicle collision response.
+- One bus route with three marked stops; the player can board as a passenger. Nearby cars can be entered, driven and exited with mobile controls.
+- Interactions for NPC conversations, park benches, a toggleable shop door, buses and cars.
+- Mini-map, location/player-state/FPS labels, vehicle speed HUD and synthetic Web Audio ambience/engine tone.
+- LOW / MEDIUM / HIGH presets control active NPC and traffic counts; high quality drops to medium automatically if measured FPS remains below 24 for a sampling interval.
 
 ## Run the web prototype
 
@@ -34,9 +34,9 @@ It builds the Vite web app, generates the Capacitor Android wrapper, runs Gradle
 
 ## Verification and limitations
 
-See `PROJECT_STATUS.md`, `TODO.md` and `CHANGELOG.md`. The Stage 3 source is committed. GitHub Actions run #8 successfully built and uploaded the Android debug APK; physical-device tests must still be completed. Do not assume 30–60 FPS or verified collision behavior without testing on a device.
+See `PROJECT_STATUS.md`, `TODO.md` and `CHANGELOG.md`. Stage 2's GitHub Actions run #18 built and uploaded the APK successfully. Stage 3's Android build is triggered by its source commit and must be checked before claiming a new APK. Physical-device tests remain outstanding.
 
-The current environment uses procedural Three.js geometry and materials, not detailed imported landmark models. It does not yet include building interiors, functioning traffic signals, vehicles, pedestrian AI, baked GI, Unity Scenes/Prefabs or Unity LOD Groups. The Unity 6 / URP source remains preserved but inactive.
+NPCs and vehicles are procedural prototypes rather than detailed imported assets or fully skeletal simulations. The shop door opens but does not yet lead to a furnished building interior; bus passenger counts are simulated. Traffic rules and navigation are intentionally simplified. No baked GI, Unity Scenes/Prefabs or Unity LOD Groups are used. The legacy Unity source remains preserved but inactive.
 
 
 

@@ -1,3 +1,14 @@
+## 2026-12-11 — Stage 3 living city prototype
+
+- Added pooled procedural NPCs with route-based pedestrian movement, waiting/crossing logic, idle/sit/talk/look/run/turn states, building checks and local separation.
+- Added pooled car, taxi, bus and truck prototypes with waypoint traffic AI, acceleration, braking, steering, following distance, simple collision handling and synchronized traffic-light phases.
+- Added three bus stops, bus dwell behaviour and passenger camera mode; player can enter/drive/exit nearby cars with mobile vehicle controls.
+- Added NPC conversation, bench sit/stand and shop-door toggle interactions.
+- Added mini-map, location/player-state/FPS/vehicle-speed HUD, LOW/MEDIUM/HIGH population limits and basic FPS fallback.
+- Added AudioManager with synthesized Web Audio ambience and engine tone; no external audio/music files.
+- Vehicle head/tail emissive lighting now responds to day/night state.
+- Added Stage 3 system tests and documentation. CI/APK result pending; no phone test or measured FPS is claimed.
+
 # Changelog
 
 ## 2026-12-11 — Stage 3 Ashgabat-inspired district

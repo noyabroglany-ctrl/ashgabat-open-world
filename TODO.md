@@ -18,9 +18,7 @@
 
 ## Explicitly out of Stage 3 scope
 
-- [ ] Vehicle and traffic prototypes.
-- [ ] Pedestrian NPCs.
-- [ ] Mission/save systems.
+- [ ] Missions, quests, progress save/load, money/trading and multiplayer.
 
 ## Legacy Unity implementation — preserved, not active
 
@@ -49,5 +47,27 @@
 - [x] Add original Ashgabat-inspired landmark tower, monumental arch and fountain details.
 - [x] Add asphalt/road markings, crosswalks, curbs, bus shelters, road signs and static signal props.
 - [x] Add instanced vegetation, street furniture and LOW/MEDIUM/HIGH graphics presets.
-- [ ] Verify automated tests, Vite production build and Android APK build in GitHub Actions.
+- [x] Verify automated tests, Vite production build and Android APK build in GitHub Actions (run #18 succeeded).
 - [ ] Install on Samsung Galaxy A17; inspect visual quality, shadows, frame rate, touch controls, player collision and day/night transitions.
+
+
+## Stage 3 — living city systems
+
+- [x] Add pooled procedural pedestrian NPCs with state-based movement and animation.
+- [x] Add sidewalk route loops, building checks, pedestrian crossing waits and local NPC separation.
+- [x] Add pooled car, taxi, bus and truck prototypes with waypoint traffic AI.
+- [x] Add synchronized traffic-light phases and vehicle stop/green response.
+- [x] Add vehicle following distance, acceleration, braking, steering and basic collision response.
+- [x] Add one bus route, three marked stops, dwell behaviour and passenger-mode camera.
+- [x] Add player enter/drive/exit flow and mobile vehicle controls.
+- [x] Add NPC talk, bench sit/stand, shop-door toggle and interaction prompt.
+- [x] Add mini-map, player/location/time/FPS HUD and vehicle speed display.
+- [x] Add generated Web Audio ambience/engine tone; no external audio assets.
+- [x] Add LOW/MEDIUM/HIGH NPC and traffic population limits plus basic FPS fallback.
+- [ ] Verify Stage 3 tests, Vite build and Android APK in GitHub Actions.
+- [ ] Install on Samsung Galaxy A17 and test driving, bus boarding, crossings, collision, controls, audio and performance.
+- [ ] Improve full navigation graph, real building interiors, bus passenger animation and richer audio only after device testing.
+
+## Stage 3 scope exclusions
+
+- [ ] Missions, quests, progress saving/loading, money/trading and multiplayer remain out of scope.

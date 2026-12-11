@@ -50,3 +50,17 @@ The city now uses modular procedural environment systems under `src/world/`:
 - `settings/GraphicsQuality.js`
 
 The city remains 500 × 500. Generated PBR maps are 128px CanvasTextures created at runtime; no external environment texture/model pack is required. The graphics button cycles LOW, MEDIUM and HIGH. These settings have not yet been validated on a physical Galaxy A17.
+
+
+## Stage 3 — living city systems
+
+- `src/ai/`: pooled procedural NPCs, sidewalk route loops, state-driven gait, crosswalk waits and local avoidance.
+- `src/traffic/`: pooled vehicle traffic, waypoint AI and synchronized traffic signal phases.
+- `src/vehicles/`: procedural car/taxi/bus/truck models and player driving controller.
+- `src/transport/BusSystem.js`: one fixed bus route with three marked stops and a passenger-mode camera flow.
+- `src/interactions/InteractionManager.js`: nearby object selection and activation.
+- `src/audio/AudioManager.js`: synthesized Web Audio ambience/engine tone; no external audio files.
+- `src/ui/`: simplified mini-map and mobile vehicle HUD.
+- Population limits are LOW 7 NPC / 3 vehicles, MEDIUM 13 / 6, HIGH 20 / 9. NPC visibility is culled beyond about 105 world units; distant traffic is reduced.
+- Player can talk to NPCs, sit on park benches, toggle the shop door, board the bus, and enter/drive/exit a nearby car.
+- Prototype limitations: procedural NPC meshes are not rigged human characters; pathfinding and traffic are bounded waypoint systems; bus passenger changes are simulated; the shop door has no furnished interior. Device performance and runtime controls still need physical testing.
