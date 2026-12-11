@@ -1,7 +1,7 @@
 using UnityEngine;
 namespace AshgabatOpenWorld.Player
 {
-    [RequireComponent(typeof(Animator)), RequireComponent(typeof(PlayerMovement))]
+    [RequireComponent(typeof(PlayerMovement))]
     public sealed class PlayerAnimationController : MonoBehaviour
     {
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
