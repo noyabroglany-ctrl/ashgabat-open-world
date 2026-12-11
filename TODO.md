@@ -1,31 +1,33 @@
 # TODO
 
-## Phase 1 — project foundation
+## Stage 1 — project foundation
 
-- [x] Create Unity project folder structure and package manifest.
-- [x] Pin Unity editor baseline and URP package.
-- [x] Add Android ARM64 build editor tool.
-- [x] Add GitHub Actions Android APK workflow.
-- [x] Add architecture and Android build documentation.
-- [ ] Open with Unity 6000.0.23f1 and resolve packages.
-- [ ] Run Configure URP and verify pipeline assignment.
-- [ ] Generate and inspect Bootstrap scene.
-- [ ] Verify C# compilation in Unity.
-- [ ] Run GitHub Actions and inspect APK artifact.
-- [ ] Install APK on a physical ARM64 Android device.
+- [x] Unity 6 project structure and URP package manifest.
+- [x] Android ARM64 build editor tooling and CI workflow.
+- [ ] Verify Unity package resolution and compile.
 
-## Phase 2 — player, camera, mobile controls
+## Stage 2 — player, camera and mobile controls
 
-- [ ] Third-person player controller.
-- [ ] Camera follow and touch-look.
-- [ ] Virtual joystick and action buttons.
-- [ ] Basic movement and animation state handling.
-- [ ] Collision and interaction foundation.
+- [x] Add PlayerController and CharacterController movement source.
+- [x] Add gravity, jump, ground probe, slope and step configuration.
+- [x] Add third-person follow camera, touch look, smoothing and collision avoidance.
+- [x] Add joystick, jump/run/action touch controls.
+- [x] Add Animator Controller/placeholder clip generation.
+- [x] Add FPS/state HUD and pause/resume UI.
+- [x] Add Player_Test scene generator and Android build entry point.
+- [ ] Run Stage 2 scene generator in Unity Editor.
+- [ ] Inspect Player prefab and all serialized references.
+- [ ] Verify C# compilation and resolve all warnings/errors.
+- [ ] Test idle/walk/run/jump/fall/land transitions in Play Mode.
+- [ ] Test ground, slope, obstacle, wall and stair movement.
+- [ ] Test simultaneous joystick + camera touch and button routing on Android.
+- [ ] Build ARM64 APK with GitHub Actions.
+- [ ] Install and profile on a physical Android device.
 
-## Later phases
+## Later stages — not started
 
-- [ ] Modular Ashgabat-inspired first district.
-- [ ] Vehicle enter/exit and mobile driving.
-- [ ] Pedestrian and traffic systems.
-- [ ] Missions, UI, settings, save/load.
-- [ ] Device profiling and Low/Medium/High quality tiers.
+- [ ] Ashgabat-inspired district.
+- [ ] Vehicles and traffic.
+- [ ] Pedestrian/NPC behavior.
+- [ ] Missions, save/load and expanded UI.
+- [ ] Mobile profiling and quality tiers.
