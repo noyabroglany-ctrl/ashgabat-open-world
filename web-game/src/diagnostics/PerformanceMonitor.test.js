@@ -15,13 +15,14 @@ test('performance monitor reports frame timing, average FPS and long frames', ()
   assert.ok(report.p95FrameMs >= 60);
 });
 
-test('touch latency is measured per pointer and unsupported native metrics remain unavailable', () => {
+test('pointer dispatch delay is distinguished from gesture duration', () => {
   const monitor = new PerformanceMonitor();
-  monitor.markTouchStart(7, 2000);
-  monitor.markTouchEnd(7, 2042);
+  monitor.markTouchStart(7, 2004, 2000);
+  monitor.markTouchEnd(7, 2044, 2040);
   const report = monitor.snapshot(2100);
-  assert.equal(report.touchSamples, 1);
-  assert.equal(report.averageTouchLatencyMs, 42);
+  assert.equal(report.pointerSamples, 2);
+  assert.equal(report.averagePointerDispatchDelayMs, 4);
+  assert.equal(report.averageGestureDurationMs, 40);
   assert.equal(report.nativeRamMB, null);
   assert.equal(report.thermalStatus, 'not-exposed-by-webview');
 });

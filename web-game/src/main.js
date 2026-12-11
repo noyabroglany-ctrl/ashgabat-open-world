@@ -23,8 +23,8 @@ document.querySelector('#diagnostics-button')?.addEventListener('click',()=>{dia
 document.querySelector('#diagnostics-close')?.addEventListener('click',()=>{diagnosticsPanel.hidden=true;});
 document.querySelector('#diagnostics-copy')?.addEventListener('click',async()=>{const report=JSON.stringify(performanceMonitor.snapshot(),null,2);try{await navigator.clipboard.writeText(report);message.textContent='Diagnostika hasabaty göçürildi.';}catch{diagnosticsOutput.textContent=report+'\\n\\nGöçürmek üçin teksti basyp saklaň.';}});
 let diagnosticsLastRefresh=0;
-root.addEventListener('pointerdown',e=>performanceMonitor.markTouchStart(e.pointerId),true);
-root.addEventListener('pointerup',e=>performanceMonitor.markTouchEnd(e.pointerId),true);
+root.addEventListener('pointerdown',e=>performanceMonitor.markTouchStart(e.pointerId,performance.now(),e.timeStamp),true);
+root.addEventListener('pointerup',e=>performanceMonitor.markTouchEnd(e.pointerId,performance.now(),e.timeStamp),true);
 root.addEventListener('pointercancel',e=>performanceMonitor.markTouchEnd(e.pointerId),true);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc5df);scene.fog=new THREE.Fog(0x9fc5df,95,360);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,650),renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
