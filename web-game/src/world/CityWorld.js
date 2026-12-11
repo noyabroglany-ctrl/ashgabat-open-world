@@ -64,7 +64,7 @@ export class BuildingManager {
           const depth = baseD + ((index * 2 + lotIndex) % 3) * 0.8;
           const height = variant.floors * 3.15;
           const x = bx + ox, z = bz + oz;
-          const record = { x, z, width, depth, floors: variant.floors, height, type: variant.type, style: variant.style };
+          const record = { x, z, width, depth, floors: variant.floors, height, type: variant.type, style: variant.style, entry: { x, z: z + depth / 2 + 2.5 } };
           records.push(record);
           bodyMatrices[variant.palette].push(transform(dummy, x, height / 2, z, width, height, depth));
           trimMatrices.push(transform(dummy, x, height + 0.24, z, width + 0.8, 0.48, depth + 0.8));
@@ -111,7 +111,7 @@ export class BuildingManager {
     makeInstances(this.scene, unitBox, this.materials.stone, bodyMatrices.stone);
     this.roofBands = makeInstances(this.scene, unitBox, this.materials.metal, trimMatrices);
     this.roofCaps = makeInstances(this.scene, unitBox, this.materials.polishedMarble, roofMatrices);
-    this.buildingCount = records.length;
+    this.buildingRecords = records;\n    this.buildingCount = records.length;
   }
   updateLOD(cameraPosition) {
     for (const item of this.lodItems) {

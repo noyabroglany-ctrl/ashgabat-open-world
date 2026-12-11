@@ -14,7 +14,7 @@ export class PlayerController {
     this.runSpeed = 8.2;
     this.gravity = 19;
     this.jumpSpeed = 7;
-    this.turnSpeed = 10.5;
+    this.turnSpeed = 10.5;\n    this.movementBounds = null;
   }
   jump() {
     if (!this.onGround) return false;
