@@ -18,6 +18,7 @@ namespace AshgabatOpenWorld.CameraSystem
         private float yaw;
         private float pitch = 12f;
         private float currentDistance;
+        private readonly RaycastHit[] collisionHits = new RaycastHit[12];
 
         public float Sensitivity { get => sensitivity; set => sensitivity = Mathf.Clamp(value, 0.02f, 0.5f); }
 
@@ -42,15 +43,18 @@ namespace AshgabatOpenWorld.CameraSystem
             Vector3 ray = -rotation * Vector3.forward;
             float desiredDistance = distance;
 
-            RaycastHit[] hits = Physics.SphereCastAll(focus, collisionRadius, ray, distance,
-                collisionMask, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < hits.Length; i++)
+            int hitCount = Physics.SphereCastNonAlloc(focus, collisionRadius, ray, collisionHits,
+                distance, collisionMask, QueryTriggerInteraction.Ignore);
+            float nearest = distance;
+            Transform playerRoot = target.root;
+            for (int i = 0; i < hitCount; i++)
             {
-                Transform hitTransform = hits[i].transform;
-                if (hitTransform == target || hitTransform.IsChildOf(target)) continue;
-                desiredDistance = Mathf.Clamp(hits[i].distance - 0.08f, minDistance, distance);
-                break;
+                Transform hitTransform = collisionHits[i].transform;
+                if (hitTransform == playerRoot || hitTransform.IsChildOf(playerRoot)) continue;
+                if (collisionHits[i].distance < nearest) nearest = collisionHits[i].distance;
             }
+            if (nearest < distance)
+                desiredDistance = Mathf.Clamp(nearest - 0.08f, minDistance, distance);
 
             currentDistance = Mathf.MoveTowards(currentDistance, desiredDistance,
                 Time.deltaTime * (desiredDistance < currentDistance ? 30f : 3f));
