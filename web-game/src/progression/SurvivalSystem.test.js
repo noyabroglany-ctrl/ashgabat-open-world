@@ -7,17 +7,16 @@ import { EconomySystem } from './EconomySystem.js';
 test('hunger and thirst decrease with elapsed gameplay time', () => {
   const survival = new SurvivalSystem();
   for (let i = 0; i < 10; i++) survival.update(1);
-  assert.equal(survival.hunger, 99.55);
-  assert.equal(survival.thirst, 99.25);
+  assert.ok(Math.abs(survival.hunger - 99.55) < 1e-9);
+  assert.ok(Math.abs(survival.thirst - 99.25) < 1e-9);
 });
 
 test('water and meal restore the corresponding survival meter', () => {
-  const survival = new SurvivalSystem();
-  for (let i = 0; i < 100; i++) survival.update(1);
+  const survival = new SurvivalSystem({ hunger: 55, thirst: 40 });
   assert.equal(survival.consumeWater(), true);
   assert.equal(survival.consumeMeal(), true);
-  assert.equal(survival.thirst, 92.5);
-  assert.equal(survival.hunger, 95.5);
+  assert.equal(survival.thirst, 85);
+  assert.equal(survival.hunger, 95);
 });
 
 test('shop consumes stock only when the matching meter can be restored', () => {
