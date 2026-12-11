@@ -46,12 +46,12 @@ export function generateInterior({id,type,name,center,materials,quality='medium'
  const items=[],furnitureColliders=[];let internalDoors=[];
  if(type==='apartment')internalDoors=addApartmentPartitions(root,materials,furnitureColliders,items,center);
  for(const [kind,x,z,action] of (layouts[type]??layouts.shop)){
-  const obj=createFurniture(kind,materials);obj.position.set(x,0,z);root.add(obj);
-  obj.updateMatrixWorld(true);
+  const obj=kind==='elevator'?null:createFurniture(kind,materials);if(obj){obj.position.set(x,0,z);root.add(obj);}
+  obj?.updateMatrixWorld(true);
   const act=action??(['chair','sofa'].includes(kind)?'sit':null);
   const seatOffset=kind==='sofa'?1.05:kind==='chair'?.72:0;
   if(act)items.push({action:act,label:({product:'ÖNÜMI BARLA',menu:'MENÝUNY AÇ',elevator:'LIFTI ULAN',checkout:'KASSA',sit:'OTUR',meeting:'DUŞUŞYK'})[act],position:{x:center.x+x,z:center.z+z},seatPosition:{x:center.x+x,z:center.z+z+seatOffset},range:2.4,data:{type:kind}});
-  if(!['lamp','plant','elevator'].includes(kind)){
+  if(obj&&!['lamp','plant','elevator'].includes(kind)){
    const box=new THREE.Box3().setFromObject(obj);
    furnitureColliders.push({x:center.x+x,z:center.z+z,halfWidth:Math.max(.38,(box.max.x-box.min.x)*.43),halfDepth:Math.max(.32,(box.max.z-box.min.z)*.43)});
   }

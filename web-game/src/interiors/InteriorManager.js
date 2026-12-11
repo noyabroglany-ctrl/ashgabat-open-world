@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {InteriorFactory} from './InteriorFactory.js';
 import {InteriorLoader} from './InteriorLoader.js';
 import {InteriorCollision} from './InteriorCollision.js';
+import {InteriorElevator} from './InteriorElevator.js';
 import {updateInteriorNPCs,upgradeInteriorNPCs,disposeInteriorNPCs,setInteriorNPCState} from './InteriorNPCs.js';
 const TYPES=[
  {type:'shop',name:'Ýerli dükan',match:r=>r.type==='shop'},
@@ -48,7 +49,9 @@ export class InteriorManager{
   const center={x:1200+building.index*24,z:1200};
   const room=this.loader.createProcedural({id:building.id,type:building.type,name:building.name,center,materials:this.factory.materials,quality:this.quality});
   this.scene.add(room.root);this.savedExteriorPosition=player.position.clone();this.savedExteriorDistrict=controller.district;this.savedYaw=camera.yaw?.()??0;
-  this.active={...room,building,floorRooms:[room],floorIndex:0,doorOpen:false};
+  const floorCount=Math.max(1,Math.min(3,building.record.floors??3));
+  const elevator=['office','hotel'].includes(building.type)?new InteriorElevator(this.scene,center,{floorCount,floorHeight:room.height}):null;
+  this.active={...room,building,floorRooms:[room],floorIndex:0,doorOpen:false,elevator};
   const activeRoom=this.active;
   this.loader.loadCharacterTemplate().then(gltf=>{if(this.active===activeRoom)upgradeInteriorNPCs(activeRoom.npcs,gltf,this.quality);}).catch(error=>console.warn('[InteriorManager] Interior NPC GLB unavailable; procedural fallback retained.',error));
   player.position.set(room.spawn.x,0,room.spawn.z);controller.floorY=0;
@@ -94,15 +97,17 @@ export class InteriorManager{
   }
   this.active.floorRooms.forEach((r,i)=>{r.root.visible=i===floor;});
   room.doorPivot.rotation.y=this.active.doorOpen&&floor===0?-1.15:0;
-  const persistent={building:this.active.building,floorRooms:this.active.floorRooms,floorIndex:floor,doorOpen:this.active.doorOpen};
+  const persistent={building:this.active.building,floorRooms:this.active.floorRooms,floorIndex:floor,doorOpen:this.active.doorOpen,elevator:this.active.elevator};
   Object.assign(this.active,room,persistent);controller.floorY=floor*room.height;player.position.y=controller.floorY;
   this.hidePanel();return (floor+1)+'-nji gata çykdyňyz.';
  }
+ get isRidingElevator(){return Boolean(this.active?.elevator?.rider);}
+ requestElevatorFloor(index,player,controller){if(!this.active?.elevator)return 'Lift elýeterli däl.';if(index===this.active.floorIndex)return 'Siz eýýäm şu gatda.';if(!this.active.elevator.requestFloor(index,player,controller))return 'Lift häzir ulanylýar ýa-da gat nädogry.';this.hidePanel();return (index+1)+'-nji gata lift bilen barýarsyňyz.';}
  showElevatorPanel(player,controller){
   this.hidePanel();const panel=document.createElement('div');panel.className='interior-panel';
   const heading=document.createElement('strong');heading.textContent='LIFT — GAT SAÝLA';panel.append(heading);
   const count=Math.max(1,Math.min(3,this.active.building.record.floors??3));
-  for(let i=0;i<count;i++){const button=document.createElement('button');button.className='floor-button';button.textContent=(i+1)+'-nji gat';button.addEventListener('click',()=>{const result=this.switchFloor(i,player,controller);const message=document.querySelector('#message');if(message)message.textContent=result;});panel.append(button);}
+  for(let i=0;i<count;i++){const button=document.createElement('button');button.className='floor-button';button.textContent=(i+1)+'-nji gat';button.addEventListener('click',()=>{const result=this.requestElevatorFloor(i,player,controller);const message=document.querySelector('#message');if(message)message.textContent=result;});panel.append(button);}
   const close=document.createElement('button');close.textContent='ÝAP';close.addEventListener('click',()=>this.hidePanel());panel.append(close);this.uiRoot.append(panel);this.panel=panel;
  }
  showShopPanel(){
@@ -118,7 +123,7 @@ export class InteriorManager{
  }
  exit(player,controller,camera={}){
   if(!this.active)return false;const outside=this.savedExteriorPosition;
-  this.active.floorRooms.forEach(room=>{disposeInteriorNPCs(room.npcs);this.loader.dispose(room.root);});this.active=null;player.position.copy(outside);
+  this.active.floorRooms.forEach(room=>{disposeInteriorNPCs(room.npcs);this.loader.dispose(room.root);});this.active.elevator?.dispose();this.active=null;player.position.copy(outside);
   controller.district=this.savedExteriorDistrict;controller.movementBounds=null;controller.floorY=0;
   camera.setYaw?.(this.savedYaw);camera.setPitch?.(.24);this.savedExteriorPosition=null;this.savedExteriorDistrict=null;this.hidePanel();return 'Binadan daşary çykdyňyz.';
  }
@@ -129,8 +134,8 @@ export class InteriorManager{
   panel.append(heading,content,close);this.uiRoot.append(panel);this.panel=panel;
  }
  hidePanel(){this.panel?.remove();this.panel=null;}
- update(dt){if(!this.active)return;this.elapsed+=dt;updateInteriorNPCs(this.active.npcs,dt);}
+ update(dt){if(!this.active)return;this.elapsed+=dt;updateInteriorNPCs(this.active.npcs,dt);const arrived=this.active.elevator?.update(dt);if(arrived?.arrivedFloor!==undefined)this.switchFloor(arrived.arrivedFloor,arrived.rider.player,arrived.rider.controller);}
  setDaylight(value){this.daylight=value;if(this.active)this.active.floorRooms.forEach(room=>room.lighting.setDaylight(value));}
  setQuality(level){this.quality=level;this.factory.setQuality(level);if(this.active)this.active.floorRooms.forEach(room=>room.lighting.setQuality(level));}
- dispose(){if(this.active)this.active.floorRooms.forEach(room=>{disposeInteriorNPCs(room.npcs);this.loader.dispose(room.root);});this.hidePanel();this.factory.dispose();this.portalMaterial.dispose();for(const b of this.buildings){b.marker?.traverse?.(o=>{if(o.geometry)o.geometry.dispose();});b.marker?.removeFromParent?.();}}
+ dispose(){if(this.active){this.active.floorRooms.forEach(room=>{disposeInteriorNPCs(room.npcs);this.loader.dispose(room.root);});this.active.elevator?.dispose();}this.hidePanel();this.factory.dispose();this.portalMaterial.dispose();for(const b of this.buildings){b.marker?.traverse?.(o=>{if(o.geometry)o.geometry.dispose();});b.marker?.removeFromParent?.();}}
 }

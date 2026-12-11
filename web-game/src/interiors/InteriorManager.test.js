@@ -1,6 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
+import { InteriorManager } from './InteriorManager.js';
+test('office elevator carries the player and changes floor only after arrival',()=>{
+ const scene=new THREE.Scene(),manager=new InteriorManager(scene,{append(){}},{quality:'low'});
+ const building={id:'office-test',type:'office',name:'Office',index:0,record:{floors:3}};manager.buildings=[building];
+ const player={position:new THREE.Vector3(0,0,0)},exterior={collides(){return false;}},controller={district:exterior,movementBounds:null,floorY:0};
+ manager.enter(building,player,controller,{});assert.ok(manager.active.elevator);
+ assert.equal(manager.requestElevatorFloor(2,player,controller),'3-nji gata lift bilen barýarsyňyz.');
+ assert.equal(manager.active.floorIndex,0);assert.equal(manager.isRidingElevator,true);
+ for(let i=0;i<70;i++)manager.update(.1);
+ assert.equal(manager.active.floorIndex,2);assert.equal(controller.floorY,6.8);assert.equal(player.position.y,6.8);assert.equal(manager.isRidingElevator,false);manager.dispose();
+});
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
 import {InteriorManager} from './InteriorManager.js';
 import {InteriorCollision} from './InteriorCollision.js';
 test('six matching building types register and interiors load lazily',()=>{
