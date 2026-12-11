@@ -47,6 +47,10 @@ graphicsButton.addEventListener('click',()=>{const levels=['low','medium','high'
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,0);const playerModel=new PlayerModel(player),playerController=new PlayerController(player,district,playerModel);
 const markers=[],markerMaterial=new THREE.MeshStandardMaterial({color:0xffd980,metalness:.25,roughness:.3});
 for(const [x,z] of [[-145,-145],[145,-145],[-145,145],[145,145],[50,50]]){const g=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(.8,.12,6,18),markerMaterial);ring.rotation.x=Math.PI/2;g.add(ring);const orb=new THREE.Mesh(new THREE.OctahedronGeometry(.42),markerMaterial);orb.position.y=.45;g.add(orb);g.position.set(x,1.4,z);scene.add(g);markers.push(g);}
+const benches=[];for(const [x,z] of [[39,39],[61,39],[39,61],[61,61]]){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const mat=new THREE.MeshStandardMaterial({color:0x8b7658,roughness:.8}),seat=new THREE.Mesh(new THREE.BoxGeometry(2,.18,.62),mat),back=new THREE.Mesh(new THREE.BoxGeometry(2,.65,.15),mat);seat.position.y=.65;g.add(seat);back.position.set(0,1,-.22);g.add(back);benches.push({position:{x,z},group:g,label:'OTURGYÇDA OTUR'});}
+const doorPivot=new THREE.Group();doorPivot.position.set(-32.5,0,33.5);scene.add(doorPivot);const doorFrame=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.6,.18),new THREE.MeshStandardMaterial({color:0xd5c2a0,roughness:.7}));doorFrame.position.set(-33.1,1.3,33.5);scene.add(doorFrame);const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.35,.12),new THREE.MeshStandardMaterial({color:0x76583e,roughness:.7}));door.position.set(.62,1.2,0);doorPivot.add(door);
+let doorOpen=false,isSitting=false,activeVehicle=null,busPassenger=null,found=0,yaw=0,pitch=.24,running=false;
+const input={x:0,y:0},clock=new THREE.Clock(),target=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),raycaster=new THREE.Raycaster(),collidableMeshes=[];
 const economy=new EconomySystem(250),saveSystem=new SaveSystem();
 const missions=new MissionEngine([
  {id:'collect-markers',title:'5 sany nyşany ýygna',reward:250,objectives:[{id:'markers',type:'collect',target:5}]},
@@ -94,10 +98,6 @@ document.querySelector('#buy-bike-button').addEventListener('click',()=>{
  updateProgressHUD();
 });
 
-const benches=[];for(const [x,z] of [[39,39],[61,39],[39,61],[61,61]]){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const mat=new THREE.MeshStandardMaterial({color:0x8b7658,roughness:.8}),seat=new THREE.Mesh(new THREE.BoxGeometry(2,.18,.62),mat),back=new THREE.Mesh(new THREE.BoxGeometry(2,.65,.15),mat);seat.position.y=.65;g.add(seat);back.position.set(0,1,-.22);g.add(back);benches.push({position:{x,z},group:g,label:'OTURGYÇDA OTUR'});}
-const doorPivot=new THREE.Group();doorPivot.position.set(-32.5,0,33.5);scene.add(doorPivot);const doorFrame=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.6,.18),new THREE.MeshStandardMaterial({color:0xd5c2a0,roughness:.7}));doorFrame.position.set(-33.1,1.3,33.5);scene.add(doorFrame);const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.35,.12),new THREE.MeshStandardMaterial({color:0x76583e,roughness:.7}));door.position.set(.62,1.2,0);doorPivot.add(door);
-let doorOpen=false,isSitting=false,activeVehicle=null,busPassenger=null,found=0,yaw=0,pitch=.24,running=false;
-const input={x:0,y:0},clock=new THREE.Clock(),target=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),raycaster=new THREE.Raycaster(),collidableMeshes=[];
 scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='BoxGeometry')collidableMeshes.push(o);});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function focusPosition(){return activeVehicle?.root.position??busPassenger?.root.position??player.position;}
