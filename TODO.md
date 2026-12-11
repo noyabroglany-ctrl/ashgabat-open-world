@@ -95,3 +95,14 @@
 - [x] Apply graphics quality and DayNight settings to loaded interior floors.
 - [x] Add automated tests for category selection, lazy floor loading, exit gating, movement bounds, floor jumping, apartment partitions, NPCs and indoor minimap.
 - [ ] Install on Samsung Galaxy A17 and test touch interactions, collision, floor switching, memory disposal and sustained performance.
+
+
+## Stage 5 final engineering pass
+
+- [x] 5A — load the CI-generated rigged player GLB as an NPC template; clone each NPC skeleton independently; attach per-NPC AnimationMixer; keep procedural fallback.
+- [x] 5B — animate elevator doors and cabin; carry player during travel; switch floor only after arrival; test invalid/overlapping requests.
+- [x] 5C — generate six distinct GLB furnishing packs in GitHub Actions; lazy-load them into interiors; retain procedural furniture fallback.
+- [x] 5D — add in-game performance report for FPS, frame time, P95, long frames, optional JS heap and pointer event dispatch timing.
+- [x] 5E — verify 48/48 automated tests, GLB generation, Vite, Capacitor, Gradle APK and artifact upload in GitHub Actions run #55.
+- [ ] Install the APK on Samsung Galaxy A17 and inspect all six interiors, NPC loading, elevator travel, collisions and UI.
+- [ ] Run the game continuously for 10–15 minutes and record the TEST panel output. Device thermals/native RAM are not currently exposed by the WebView diagnostics.

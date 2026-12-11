@@ -79,3 +79,14 @@
 - Added indoor minimap/floor label and quality-aware interior lighting/materials.
 - Added automated tests for interior lifecycle, movement bounds, floor height, room partitions, NPCs and indoor minimap.
 - Physical Android testing remains pending; no device FPS or memory result is claimed.
+
+
+## 2026-12-11 — Stage 5 completion pass (5A–5E)
+
+- Replaced interior NPC placeholder-only behavior with independently cloned rigged GLB characters using SkeletonUtils and AnimationMixer; retained procedural fallback and added dialogue interactions.
+- Added a true animated multi-floor elevator cabin, shaft, landing doors and player ride-along behavior for office/hotel interiors.
+- Added CI-generated GLB furnishing packs for shop, apartment, office, restaurant, mall and hotel; packs load lazily and procedural furniture remains as fallback.
+- Added an in-game diagnostics panel for FPS, average/P95 frame time, long frames, optional JavaScript heap, pointer-event dispatch delay, gesture duration and session duration. Native RAM/thermal metrics remain unavailable through the current WebView bridge.
+- GitHub Actions run #55 succeeded: 48/48 tests, character GLB generation and validation, six interior GLB packs, Vite build, Capacitor Android generation, Gradle debug APK and artifact upload.
+- APK artifact ID: 16547341080; artifact name: ashgabat-open-world-debug-apk; ZIP size: 10,426,577 bytes.
+- Physical Galaxy A17 testing and the 10–15 minute sustained run remain pending.

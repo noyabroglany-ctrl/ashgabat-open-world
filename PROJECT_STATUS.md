@@ -115,3 +115,19 @@ A committed source scaffold is not a verified playable game. Do not claim a succ
 - Added demonstration shop product selection, basket and checkout total; no real payment. Restaurant menu remains demonstration-only.
 - Added indoor minimap and floor label, interior NPC updates, quality-aware materials/lighting and disposal of loaded floor geometry on exit.
 - Stage 5 follow-up source commit and CI verification are recorded in the latest GitHub Actions run. Physical Android runtime, sustained FPS, thermal and memory profiling remain unverified.
+
+
+## Stage 5 completion pass — 2026-12-11
+
+Branch: web-game-threejs  
+Verified source commit: 4ec88c999bf0280a1c93c49a8d7c3b4fb6f5428a  
+GitHub Actions run #55: https://github.com/noyabroglany-ctrl/ashgabat-open-world/actions/runs/48828593093
+
+- 5A: Interior NPCs can be upgraded from procedural placeholders to independently cloned rigged GLB characters using Three.js SkeletonUtils and AnimationMixer. The player character GLB is generated in CI and shared as a template; procedural fallback remains when it cannot load. Current asset clip set supports the locomotion/idle clips present in the generated GLB; dedicated sit/talk skeletal clips are not supplied. NPC dialogue is a UI interaction, not a claim of lip-sync.
+- 5B: Office/hotel interiors use a procedural lift cabin, shaft, landing doors and cabin doors. Door close/travel/open phases are animated; the player rides with the cabin, and floor state changes after arrival. Up to three floors are supported.
+- 5C: CI generates six GLB furnishing packs (shop, apartment, office, restaurant, mall, hotel). GLB assets are loaded lazily and replace procedural furniture after load; procedural furniture remains the fallback.
+- 5D: Added an in-game TEST diagnostics panel for current/average FPS, average/P95 frame time, long frames, JavaScript heap where exposed, pointer-event dispatch delay, gesture duration and elapsed session time. Native Android RAM and thermal status are explicitly reported as unavailable through the current WebView bridge.
+- 5E: GitHub Actions run #55 passed 48/48 Node tests, Ara character GLB generation/validation, six interior GLB generation, Vite production build, Capacitor Android project generation, Gradle debug APK build and artifact upload.
+- APK artifact: ashgabat-open-world-debug-apk, artifact ID 16547341080, size 10,426,577 bytes. Download from the run link above; the artifact is a ZIP containing the debug APK.
+- No Galaxy A17 installation, visual review, sustained 10–15 minute run, thermal test or physical performance measurement has been performed. Those remain manual verification tasks. Do not infer device FPS from CI.
+- main remains unchanged at 5452a45a5ca1c1f434d22e5c9e43fb54e4f68e5b.
