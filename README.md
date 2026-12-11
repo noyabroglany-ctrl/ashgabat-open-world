@@ -1,29 +1,38 @@
 # Ashgabat Open World
 
-An original Ashgabat-inspired third-person open-world game for Android, built with Unity 6 and URP.
+An original mobile 3D open-world prototype set in an Ashgabat-inspired city.
 
-## Current stage
+## Active implementation
 
-Stage 1 foundation and Stage 2 gameplay source are in the repository. The Stage 2 Unity Editor generator creates the Player prefab, placeholder Animator Controller and Player_Test scene. These generated Unity assets still require opening the project in Unity Editor.
+The active Android implementation is now in **`web-game/`**, using Three.js, Vite and Capacitor. Unity source remains in the repository as a preserved legacy implementation; it is not required for the new web/Android build.
 
-## Requirements
+## Run the web prototype
 
-- Unity 6000.0.23f1 with Android Build Support, Android SDK & NDK Tools, and OpenJDK.
-- Git and an Android ARM64 device for final testing.
+Requirements: Node.js 20+.
 
-## Open and generate Stage 2 assets
-
-1. Clone this repository and add the folder in Unity Hub.
-2. Open with Unity 6000.0.23f1 and allow Package Manager to resolve URP.
-3. Run **Tools > Ashgabat Open World > Stage 2 > Create Player Test Scene**.
-4. Press Play and test keyboard controls in the Editor, then touch controls on Android.
+```bash
+cd web-game
+npm install
+npm run dev
+```
 
 ## Android APK
 
-Run **Tools > Ashgabat Open World > Stage 2 > Build Android ARM64 APK**. Output: Build/Android/AshgabatOpenWorld.apk.
+GitHub Actions workflow: `.github/workflows/web-android-apk.yml`.
 
-GitHub Actions uses GameCI Unity Builder and requires the repository secret UNITY_LICENSE. See Documentation/ANDROID_BUILD.md and Documentation/STAGE_2_PLAYER_CONTROLS.md.
+It builds the Vite web app, generates the Capacitor Android wrapper, runs Gradle `assembleDebug`, and uploads an unsigned debug APK as the `ashgabat-open-world-debug-apk` artifact. No Unity license is required for this workflow.
 
-## Project status
+## Current prototype features
 
-See PROJECT_STATUS.md, TODO.md and CHANGELOG.md. Unity compilation, generated scene inspection, CI build, APK installation and physical-device tests must be verified before being marked complete.
+- Procedural Ashgabat-inspired placeholder city district.
+- Third-person player placeholder.
+- Mobile joystick, camera drag, jump and run controls.
+- Five collectible markers and a simple objective.
+
+## Verification
+
+See `PROJECT_STATUS.md`, `TODO.md` and `CHANGELOG.md`. The first CI attempt failed because setup-node was configured to cache a package-lock file that did not exist. That cache setting has been removed; the corrected Android workflow is being checked. Do not treat the APK as available until the workflow uploads it and the artifact is confirmed.
+
+## Legacy Unity implementation
+
+The original Unity 6 / URP source and its documentation remain preserved in `Assets/`, `Packages/` and `ProjectSettings/`. It is no longer the active build route.
