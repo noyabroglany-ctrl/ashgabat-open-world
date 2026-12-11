@@ -9,6 +9,8 @@ const TYPES=[
  {type:'apartment',name:'Ýaşaýyş öýi',match:r=>r.type==='residential'||r.type==='house'},
  {type:'office',name:'Ofis merkezi',match:r=>r.type==='office'},
  {type:'restaurant',name:'Restoran',match:r=>r.type==='cafe'},
+ {type:'restaurant',name:'Şäher kafesi',match:r=>r.type==='cafe'},
+ {type:'restaurant',name:'Naharly kafe',match:r=>r.type==='cafe'},
  {type:'mall',name:'Söwda merkezi',match:r=>r.type==='mall'},
  {type:'hotel',name:'Myhmanhana',match:r=>r.type==='residential'&&r.floors>=8}
 ];
@@ -42,7 +44,7 @@ export class InteriorManager{
  }
  getExteriorInteraction(position){
   if(this.active)return null;const b=this.nearestBuilding(position);if(!b)return null;
-  return {position:b.entry,label:b.type==='apartment'?'ÖÝE GIR':'BINA GIR',range:4.2,activate:(player,controller,camera)=>this.enter(b,player,controller,camera)};
+  return {position:b.entry,label:b.type==='apartment'?'ÖÝE GIR':b.type==='restaurant'?'RESTORANA GIR':'BINA GIR',range:4.2,activate:(player,controller,camera)=>this.enter(b,player,controller,camera)};
  }
  enter(building,player,controller,camera={}){
   if(this.active||!building)return false;
@@ -82,7 +84,7 @@ export class InteriorManager{
   if(item.action==='talk'){setInteriorNPCState(item.npc,'talk');this.showPanel('GEPLENIŞ',({shopkeeper:'Harytlar bilen kömek edip bilerin.',worker:'Sargytlaryňyz taýýar.',customer:'Salam! Şäher nähili?',receptionist:'Hoş geldiňiz. Size nähili kömek edip bilerin?',staff:'Işler kadaly dowam edýär.'})[item.npc?.userData?.role]??'Salam!');return 'NPC bilen gepleşdiňiz.';}
   if(item.action==='product'){this.showShopPanel();return 'Dükan önümleri açyldy.';}
   if(item.action==='checkout'){this.showCheckoutPanel();return 'Kassa açyldy.';}
-  if(item.action==='menu'){this.showPanel('Restoran menýusy','Çorba · 25 TMT\nPalaw · 45 TMT\nÇaý · 8 TMT\nBu diňe oýun içindäki demonstrasion menýu.');return 'Restoran menýusy açyldy.';}
+  if(item.action==='menu'){this.showRestaurantMenu(camera.economy,camera.survival,camera.onPurchase);return 'Restoran menýusy açyldy.';}
   if(item.action==='elevator'){this.showElevatorPanel(player,controller);return 'Liftde gat saýlaň.';}
   if(item.action==='sit'){const p=item.seatPosition??item.position;player.position.set(p.x,controller.floorY??0,p.z);player.rotation.y=Math.PI;return 'Oturgyçda oturdyňyz.';}
   if(item.action==='meeting'){this.showPanel('Duşuşyk otagy','Duşuşyk otagy ulanmaga taýýar.');return 'Duşuşyk otagy açyldy.';}
@@ -125,6 +127,31 @@ export class InteriorManager{
   const heading=document.createElement('strong');heading.textContent='DÜKAN — ÖNÜMLER';
   const content=document.createElement('p');content.textContent='Demonstrasion harytlar. Hakyky töleg ýok.';panel.append(heading,content);
   [['Çörek',5],['Suw',3],['Miwe',12],['Çaý',8]].forEach(([name,price])=>{const button=document.createElement('button');button.className='floor-button';button.textContent=name+' · '+price+' TMT';button.addEventListener('click',()=>{this.cart.push({name,price});button.textContent=name+' SEBEDÄ GOŞULDY';});panel.append(button);});
+  const close=document.createElement('button');close.textContent='ÝAP';close.addEventListener('click',()=>this.hidePanel());panel.append(close);this.uiRoot.append(panel);this.panel=panel;
+ }
+ showRestaurantMenu(economy,survival,onPurchase=()=>{}){
+  this.hidePanel();const panel=document.createElement('div');panel.className='interior-panel';
+  const heading=document.createElement('strong');heading.textContent='RESTORAN — MENÝU';
+  const balance=document.createElement('p');const refreshBalance=()=>{balance.textContent='BALANS: '+(economy?.balance??0)+' TMT';};
+  panel.append(heading,balance);refreshBalance();
+  const menu=[
+   {name:'Çorba',price:25,kind:'meal',amount:18,description:'Açlygy +18'},
+   {name:'Palaw',price:45,kind:'meal',amount:38,description:'Açlygy +38'},
+   {name:'Çaý',price:8,kind:'drink',amount:22,description:'Suw derejesi +22'},
+   {name:'Suw',price:5,kind:'drink',amount:45,description:'Suw derejesi +45'}
+  ];
+  for(const item of menu){
+   const button=document.createElement('button');button.className='floor-button';
+   button.textContent=item.name+' · '+item.price+' TMT ('+item.description+')';
+   button.addEventListener('click',()=>{
+    if(!economy||!survival||economy.balance<item.price){const message=document.querySelector('#message');if(message)message.textContent='Balans ýeterlik däl.';return;}
+    const consumed=item.kind==='meal'?survival.consumeMeal(item.amount):survival.consumeWater(item.amount);
+    if(!consumed){const message=document.querySelector('#message');if(message)message.textContent='Görkeziji doly. Bu önümi häzir ulanmak gerek däl.';return;}
+    economy.balance-=item.price;refreshBalance();onPurchase({name:item.name,price:item.price});
+    const message=document.querySelector('#message');if(message)message.textContent=item.name+' kabul edildi. Görkeziji dikeldildi.';
+   });
+   panel.append(button);
+  }
   const close=document.createElement('button');close.textContent='ÝAP';close.addEventListener('click',()=>this.hidePanel());panel.append(close);this.uiRoot.append(panel);this.panel=panel;
  }
  showCheckoutPanel(){

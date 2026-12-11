@@ -13,14 +13,14 @@ export class PlayerController {
     this.jumpVelocity = this.jumpSpeed;this.onGround = false;this.playerModel.setAnimationState('jump');return true;
   }
   update(deltaSeconds, controls) {
-    const dt = Math.min(deltaSeconds, 0.04),yaw = controls.yaw ?? 0,input = controls.input ?? { x: 0, y: 0 },running = Boolean(controls.running);
+    const dt = Math.min(deltaSeconds, 0.04),yaw = controls.yaw ?? 0,input = controls.input ?? { x: 0, y: 0 },running = Boolean(controls.running) && controls.canRun !== false,speedMultiplier = Number.isFinite(controls.speedMultiplier) ? clamp(controls.speedMultiplier, 0.4, 1) : 1;
     const forward = new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right = new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
     const move = new THREE.Vector3().addScaledVector(right,input.x).addScaledVector(forward,-input.y),hasMovement = move.lengthSq() > 0.02;
     const wasAirborne = !this.onGround;
     if (hasMovement) {
       move.normalize();const desiredYaw = Math.atan2(move.x,move.z),deltaYaw = angleDelta(desiredYaw,this.root.rotation.y);
       this.root.rotation.y += clamp(deltaYaw,-this.turnSpeed*dt,this.turnSpeed*dt);
-      const step = move.multiplyScalar((running ? this.runSpeed : this.walkSpeed)*dt);
+      const step = move.multiplyScalar((running ? this.runSpeed : this.walkSpeed)*speedMultiplier*dt);
       const nextX = this.root.position.clone();nextX.x += step.x;if(!this.district.collides(nextX,0.62))this.root.position.x=nextX.x;
       const nextZ = this.root.position.clone();nextZ.z += step.z;if(!this.district.collides(nextZ,0.62))this.root.position.z=nextZ.z;
       if(Math.abs(deltaYaw)>1.35&&!this.turnRequested)this.turnRequested=this.playerModel.setAnimationState('turn');
