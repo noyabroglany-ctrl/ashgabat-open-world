@@ -16,3 +16,6 @@ button { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
 #progress-panel button{border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:6px 8px;background:#263b4b;color:#fff;font:600 10px system-ui}
 #progress-panel button:active{background:#42627a}
 @media(max-height:430px){#progress-panel{top:60px;gap:3px;padding:5px}#progress-panel button{padding:4px}}
+
+#time-panel button{touch-action:manipulation}
+#weather-button{border-color:rgba(160,205,230,.42)}

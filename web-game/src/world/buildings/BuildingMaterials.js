@@ -75,7 +75,7 @@ export function createBuildingMaterials() {
   const polishedMarble = pbr('polished', 0xffffff, 0.18, 0.04, true);
   const concrete = pbr('concrete', 0xffffff, 0.9);
   const stone = pbr('stone', 0xffffff, 0.82);
-  const asphalt = pbr('asphalt', 0xffffff, 0.96);
+  const asphalt = pbr('asphalt', 0xffffff, 0.96, 0, true);
   asphalt.emissive = new THREE.Color(0x111923);
   asphalt.emissiveIntensity = 0.16;
   for (const texture of [asphalt.map, asphalt.normalMap, asphalt.roughnessMap, asphalt.aoMap]) {
