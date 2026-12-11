@@ -1,0 +1,57 @@
+name: Build Ashgabat Open World Android APK
+
+on:
+  push:
+    branches: [ "web-game-threejs" ]
+    paths:
+      - "web-game/**"
+      - ".github/workflows/web-android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web-game/package-lock.json
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install web dependencies
+        working-directory: web-game
+        run: npm install
+
+      - name: Build web game
+        working-directory: web-game
+        run: npm run build
+
+      - name: Generate Android project
+        working-directory: web-game
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Build debug APK
+        working-directory: web-game/android
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ashgabat-open-world-debug-apk
+          path: web-game/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
