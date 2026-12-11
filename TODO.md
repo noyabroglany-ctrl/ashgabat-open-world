@@ -36,5 +36,5 @@
 - [x] Add animation mapping tests and a GLB validation script.
 - [x] Add Ara 3D Gen CI asset generation and caching; keep the generated binary out of Git.
 - [x] Add Android landscape orientation and portrait preview warning.
-- [ ] Verify GitHub Actions asset generation, tests, Vite build and Android APK after the Stage 1 commit.
+- [x] Verify GitHub Actions asset generation, tests (2/2), Vite build and Android APK (run #15 succeeded; artifact uploaded).
 - [ ] Install the resulting APK on Samsung Galaxy A17; test model rendering, skeletal deformation, idle/walk/run/jump, optional clips, joystick, camera, collision and frame rate.

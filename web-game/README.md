@@ -20,7 +20,7 @@ It installs dependencies, builds the web client, creates the Capacitor Android w
 - Responsive touch UI.
 
 ## Known limitations
-This is a first playable prototype scaffold, not a full city simulation. Buildings and the player are procedural placeholders. No traffic AI, pedestrian AI, detailed landmarks, save system, audio, missions beyond the collectible test, or performance test on a physical device is included yet.
+This is a first playable prototype scaffold, not a full city simulation. Buildings remain procedural placeholders. When the CI-generated player GLB is unavailable during local development, the capsule fallback is used. No traffic AI, pedestrian AI, detailed landmarks, save system, audio, missions beyond the collectible test, or performance test on a physical device is included yet.
 
 
 ## Stage 1 — realistic player
@@ -36,4 +36,4 @@ The Android workflow generates the rigged player GLB from Ara 3D Gen CLI 0.9.0 b
 - Landscape manifest patch: `scripts/set-android-landscape.mjs`
 - License notes: `ASSET_LICENSES.md`
 
-If the GLB is unavailable during local development, the original capsule-style placeholder is displayed. The new APK must be built by GitHub Actions, then installed and tested on a physical Android device. The workflow runs `npm test`, generates and validates the GLB including idle, patches the generated Android activity tag for landscape mode, and then packages the APK.
+If the GLB is unavailable during local development, the original capsule-style placeholder is displayed. GitHub Actions run #15 built and uploaded the new APK. It still needs to be installed and tested on a physical Android device. The workflow runs `npm test`, generates and validates the GLB including idle, patches the generated Android activity tag for landscape mode, and then packages the APK.

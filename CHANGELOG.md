@@ -35,4 +35,5 @@
 - Integrated the model and controller into the existing main.js while retaining the district, joystick, camera drag, jump/run controls and collision interface.
 - Added animation clip mapping tests, GLB skeleton/animation validation and Android landscape manifest patch.
 - Added Stage 1 documentation and asset license notes.
-- CI and physical-device verification pending.
+- GitHub Actions run #15 succeeded: animation mapping tests 2/2; GLB generated and validated (44,634 triangles, 11 clips); Vite build, Capacitor generation, landscape manifest patch, Gradle APK build and artifact upload all passed.
+- Artifact: `ashgabat-open-world-debug-apk`, ZIP size 10,384,436 bytes; expires 2027-03-11. No physical-device test or FPS claim is made.

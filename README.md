@@ -47,4 +47,4 @@ The current environment uses procedural Three.js geometry and materials, not det
 - Player movement/physics now lives in a dedicated PlayerController; the existing joystick, camera drag, city collision and run/jump UI remain connected.
 - Android wrapper is set to landscape orientation after Capacitor generation.
 - See [Stage 1 technical notes](web-game/Documentation/STAGE_1_REALISTIC_PLAYER.md) and [asset licenses](web-game/ASSET_LICENSES.md).
-- The model is generated during CI and is not stored as a binary in Git. The APK workflow must finish successfully before the new APK is available.
+- The model is generated during CI and is not stored as a binary in Git. GitHub Actions run #15 succeeded and uploaded `ashgabat-open-world-debug-apk` (10,384,436-byte ZIP, available until 2027-03-11). The APK still needs installation and testing on a physical phone.

@@ -36,7 +36,7 @@ The Unity 6 / URP source is preserved in the repository but is not the active bu
 A committed source scaffold is not a verified playable game. Do not claim a successful web build, APK build, installation, collision test or device performance result without its actual result.
 
 
-## Stage 1 — realistic player model and skeletal animation (implementation added; CI verification pending)
+## Stage 1 — realistic player model and skeletal animation (CI build verified; device test pending)
 
 - Active branch remains `web-game-threejs`; no changes to `main` and no new repository.
 - Added `web-game/src/player/PlayerModel.js`, `PlayerAnimationController.js`, `PlayerController.js`, `CharacterAssets.js` and `AnimationClipMap.js`.
@@ -51,5 +51,7 @@ A committed source scaffold is not a verified playable game. Do not claim a succ
 
 ### Stage 1 verification boundary
 
-- Source files and workflow changes have been authored, but the new GitHub Actions run has not yet been checked. Do not call the generated GLB, Vite bundle or new APK verified until the workflow completes and its logs/artifact are inspected.
-- No installation or runtime test on the Samsung Galaxy A17 has been performed. Model appearance, skeletal deformation, animation transitions, touch controls, collision and FPS still require device testing.
+- GitHub Actions run #15 succeeded: `npm test` 2/2, Ara 3D Gen export, GLB skeleton/animation validation, Vite production build, Capacitor Android generation, landscape manifest patch, Gradle `assembleDebug` and artifact upload all passed. [Stage 1 build run #15](https://github.com/noyabroglany-ctrl/ashgabat-open-world/actions/runs/48786062022).
+- Generated GLB: 8,631,928 bytes, 44,634 triangles, 1 skin, 11 clips (Walk, Slouch walk, Model walk, Run, Walk backwards, Strafe left/right, Run leaning left/right, Jump, Idle). The model is 174 cm before runtime scaling to 1.82 m.
+- Uploaded artifact: `ashgabat-open-world-debug-apk`, ZIP size 10,384,436 bytes, expires 2027-03-11. The APK build is verified; installation and runtime behavior are not.
+- No installation or runtime test on the Samsung Galaxy A17 has been performed. Model appearance on-device, skeletal deformation, animation transitions, touch controls, collision and FPS still require device testing.
