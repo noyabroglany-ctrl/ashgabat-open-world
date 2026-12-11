@@ -21,7 +21,7 @@ const performanceMonitor=new PerformanceMonitor(),diagnosticsPanel=document.quer
 function refreshDiagnostics(){if(diagnosticsOutput)diagnosticsOutput.textContent=JSON.stringify(performanceMonitor.snapshot(),null,2);}
 document.querySelector('#diagnostics-button')?.addEventListener('click',()=>{diagnosticsPanel.hidden=!diagnosticsPanel.hidden;if(!diagnosticsPanel.hidden)refreshDiagnostics();});
 document.querySelector('#diagnostics-close')?.addEventListener('click',()=>{diagnosticsPanel.hidden=true;});
-document.querySelector('#diagnostics-copy')?.addEventListener('click',async()=>{const report=JSON.stringify(performanceMonitor.snapshot(),null,2);try{await navigator.clipboard.writeText(report);message.textContent='Diagnostika hasabaty göçürildi.';}catch{diagnosticsOutput.textContent=report+'\\n\\nGöçürmek üçin teksti basyp saklaň.';}});
+document.querySelector('#diagnostics-copy')?.addEventListener('click',async()=>{const report=JSON.stringify(performanceMonitor.snapshot(),null,2);try{await navigator.clipboard.writeText(report);message.textContent='Diagnostika hasabaty göçürildi.';}catch{diagnosticsOutput.textContent=report+'\n\nGöçürmek üçin teksti basyp saklaň.';}});
 let diagnosticsLastRefresh=0;
 root.addEventListener('pointerdown',e=>performanceMonitor.markTouchStart(e.pointerId,performance.now(),e.timeStamp),true);
 root.addEventListener('pointerup',e=>performanceMonitor.markTouchEnd(e.pointerId,performance.now(),e.timeStamp),true);
