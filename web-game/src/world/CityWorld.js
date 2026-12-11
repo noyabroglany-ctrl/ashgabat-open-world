@@ -39,6 +39,8 @@ export class BuildingManager {
     this.lodItems = [];
     this.facadeDistance = 165;
     this.roofDistance = 215;
+    this.lastLodCameraPosition = null;
+    this.lodRefreshDistance = 2.5;
     this.windowLightMaterial = new THREE.MeshStandardMaterial({
       color: 0xffdca0, emissive: 0xffb95f, emissiveIntensity: 0,
       roughness: 0.28, metalness: 0.08
@@ -115,16 +117,23 @@ export class BuildingManager {
     this.buildingCount = records.length;
   }
   updateLOD(cameraPosition) {
+    if (this.lastLodCameraPosition) {
+      const dx = cameraPosition.x - this.lastLodCameraPosition.x;
+      const dz = cameraPosition.z - this.lastLodCameraPosition.z;
+      if (dx * dx + dz * dz < this.lodRefreshDistance * this.lodRefreshDistance) return;
+    }
+    this.lastLodCameraPosition = new THREE.Vector3(cameraPosition.x, cameraPosition.y, cameraPosition.z);
     for (const item of this.lodItems) {
       const distance = Math.hypot(cameraPosition.x - item.x, cameraPosition.z - item.z);
       item.group.visible = distance < this.facadeDistance;
     }
-    if (this.roofCaps) this.roofCaps.visible = this.quality !== 'low';
   }
   setQuality(level, settings) {
     this.quality = level;
     this.facadeDistance = settings.facadeDistance;
     this.roofDistance = settings.roofDistance;
+    if (this.roofCaps) this.roofCaps.visible = level !== 'low';
+    this.lastLodCameraPosition = null;
   }
 }
 
