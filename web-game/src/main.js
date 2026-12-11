@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PerformanceMonitor } from './diagnostics/PerformanceMonitor.js';
 import './style.css';
 import { DistrictManager, DayNightController } from './world/CityWorld.js';
 import { PlayerModel } from './player/PlayerModel.js';
@@ -16,6 +17,15 @@ import { InteriorManager } from './interiors/InteriorManager.js';
 const root=document.querySelector('#game-root'),loading=document.querySelector('#loading'),countLabel=document.querySelector('#collect-count'),message=document.querySelector('#message'),complete=document.querySelector('#complete');
 const timeLabel=document.querySelector('#time-label'),timeButton=document.querySelector('#time-button'),speedButton=document.querySelector('#speed-button'),graphicsButton=document.querySelector('#graphics-button');
 const locationLabel=document.querySelector('#location-label'),stateLabel=document.querySelector('#player-state'),fpsLabel=document.querySelector('#fps-label');
+const performanceMonitor=new PerformanceMonitor(),diagnosticsPanel=document.querySelector('#diagnostics-panel'),diagnosticsOutput=document.querySelector('#diagnostics-output');
+function refreshDiagnostics(){if(diagnosticsOutput)diagnosticsOutput.textContent=JSON.stringify(performanceMonitor.snapshot(),null,2);}
+document.querySelector('#diagnostics-button')?.addEventListener('click',()=>{diagnosticsPanel.hidden=!diagnosticsPanel.hidden;if(!diagnosticsPanel.hidden)refreshDiagnostics();});
+document.querySelector('#diagnostics-close')?.addEventListener('click',()=>{diagnosticsPanel.hidden=true;});
+document.querySelector('#diagnostics-copy')?.addEventListener('click',async()=>{const report=JSON.stringify(performanceMonitor.snapshot(),null,2);try{await navigator.clipboard.writeText(report);message.textContent='Diagnostika hasabaty göçürildi.';}catch{diagnosticsOutput.textContent=report+'\\n\\nGöçürmek üçin teksti basyp saklaň.';}});
+let diagnosticsLastRefresh=0;
+root.addEventListener('pointerdown',e=>performanceMonitor.markTouchStart(e.pointerId),true);
+root.addEventListener('pointerup',e=>performanceMonitor.markTouchEnd(e.pointerId),true);
+root.addEventListener('pointercancel',e=>performanceMonitor.markTouchEnd(e.pointerId),true);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc5df);scene.fog=new THREE.Fog(0x9fc5df,95,360);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,650),renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;root.prepend(renderer.domElement);
@@ -52,7 +62,7 @@ function updateInteractions(){interactions.clear();if(interiorManager?.active){c
  const current=interactions.update(player.position);vehicleHUD.setInteraction(current?.label??'HEREKET',Boolean(current)&&!activeVehicle&&!busPassenger);}
 function updateHUD(){const position=focusPosition(),inside=interiorManager?.active;locationLabel.textContent=inside?inside.name+' · '+(inside.floorIndex+1)+'-nji gat':locationName(position);document.querySelector('#mini-map').style.display='';stateLabel.textContent=activeVehicle?'Ulag sürýär':busPassenger?'Awtobusda ýolagçy':isSitting?'Dynç alýar':inside?'Binanyň içinde':'Pyýada';vehicleHUD.updateSpeed(activeVehicle?.speed??busPassenger?.speed??0);if(inside)miniMap.updateInterior(position,inside,inside.floorIndex);else miniMap.update(position,traffic.vehicles.map(e=>e.vehicle),buses.stops);}
 let fpsFrames=0,fpsTime=0;
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),focus=focusPosition();dayNight.update(dt);trafficLights.update(dt);traffic.update(dt,focus);buses.update(dt);npcs.update(dt,focus);interiorManager?.update(dt);updatePlayer(dt);updateInteractions();updateCamera(dt);updateHUD();audio.updateVehicle(activeVehicle?.speed??0);fpsFrames++;fpsTime+=dt;if(fpsTime>=1){const fps=Math.round(fpsFrames/fpsTime);fpsLabel.textContent=fps+' FPS';if(fps<24&&graphicsQuality==='high')setGraphicsQuality('medium');fpsFrames=0;fpsTime=0;}district.update(camera);renderer.render(scene,camera);}
+function animate(){requestAnimationFrame(animate);const now=performance.now();performanceMonitor.recordFrame(now);const dt=Math.min(clock.getDelta(),.04),focus=focusPosition();dayNight.update(dt);trafficLights.update(dt);traffic.update(dt,focus);buses.update(dt);npcs.update(dt,focus);interiorManager?.update(dt);updatePlayer(dt);updateInteractions();updateCamera(dt);updateHUD();audio.updateVehicle(activeVehicle?.speed??0);fpsFrames++;fpsTime+=dt;if(fpsTime>=1){const fps=Math.round(fpsFrames/fpsTime);fpsLabel.textContent=fps+' FPS';if(fps<24&&graphicsQuality==='high')setGraphicsQuality('medium');fpsFrames=0;fpsTime=0;}if(!diagnosticsPanel.hidden&&now-diagnosticsLastRefresh>1000){refreshDiagnostics();diagnosticsLastRefresh=now;}district.update(camera);renderer.render(scene,camera);}
 animate();loading.remove();
 const times=[7.5,12,17.5,21.5,2.5];let timeIndex=1,speedIndex=0;timeButton.addEventListener('click',()=>{timeIndex=(timeIndex+1)%times.length;dayNight.setTime(times[timeIndex]);});const speeds=[.025,.07,.16];speedButton.addEventListener('click',()=>{speedIndex=(speedIndex+1)%speeds.length;dayNight.setSpeed(speeds[speedIndex]);speedButton.textContent=['1×','3×','6×'][speedIndex];});
 const zone=document.querySelector('#joystick-zone'),base=document.querySelector('#joystick-base'),stick=document.querySelector('#joystick-stick');let joyPointer=null,lookPointer=null,lastX=0,lastY=0;

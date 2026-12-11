@@ -9,3 +9,9 @@
 .interior-panel p{font-size:13px;line-height:1.6;color:#e1e6e8}
 .interior-panel button{border:0;border-radius:8px;background:#9b7438;color:#fff;padding:10px 14px;font-weight:800;margin:4px;float:none}
 .interior-panel .floor-button{display:block;width:100%;text-align:left;background:#263947;border:1px solid #73828d}
+
+#diagnostics-button{white-space:nowrap}
+#diagnostics-panel{position:absolute;z-index:40;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,420px);max-height:78vh;overflow:auto;padding:16px;border:1px solid #e4c57c;border-radius:14px;background:#101923f5;color:#fff;box-shadow:0 12px 38px #000b;pointer-events:auto}
+#diagnostics-panel strong{display:block;color:#e6c77f;font-size:13px;margin-bottom:10px}
+#diagnostics-output{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.5 ui-monospace,monospace;color:#e5edf2}
+#diagnostics-panel button{border:0;border-radius:8px;background:#9b7438;color:#fff;padding:9px 12px;font-weight:800;margin:4px}
