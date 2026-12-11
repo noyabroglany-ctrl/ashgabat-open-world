@@ -1,5 +1,5 @@
 export class NavigationSystem {
-  constructor(waypoints = []) { this.waypoints = new Map(); this.activeId = null; waypoints.forEach((point) => this.addWaypoint(point)); }
+  constructor(waypoints = []) { this.waypoints = new Map(); this.activeId = null; waypoints.forEach((point) => this.addWaypoint(point)); this.activeId = this.waypoints.keys().next().value ?? null; }
   addWaypoint(point) {
     if (!point || typeof point.id !== 'string' || !point.id || typeof point.name !== 'string' || !Number.isFinite(point.x) || !Number.isFinite(point.z)) return false;
     this.waypoints.set(point.id, { ...point });
