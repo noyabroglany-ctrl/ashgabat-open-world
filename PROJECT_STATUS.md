@@ -96,3 +96,10 @@ A committed source scaffold is not a verified playable game. Do not claim a succ
 - The demonstration shop door does not open a furnished building interior.
 - Audio is synthesized low-level ambience and engine tone, not realistic recorded city audio.
 - Physical FPS and collision reliability are unverified. Do not claim a target FPS until measured on-device.
+
+
+## Vehicle System Stage 3 — 2026-12-11
+
+- Added modular vehicle configuration, fixed-step movement, collision response, touch input, follow camera, optional procedural engine audio and vehicle ownership manager.
+- Extended the existing traffic vehicle controller and manager without replacing the player controller or district systems.
+- Automated test/build verification and physical-device status are recorded in the Stage 3 vehicle documentation.

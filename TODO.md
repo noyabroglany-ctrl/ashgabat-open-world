@@ -71,3 +71,9 @@
 ## Stage 3 scope exclusions
 
 - [ ] Missions, quests, progress saving/loading, money/trading and multiplayer remain out of scope.
+
+
+## Vehicle System Stage 3 follow-up
+- [ ] Verify vehicle controls and safe enter/exit on Android device.
+- [ ] Tune per-vehicle handling using real gameplay feedback.
+- [ ] Validate vehicle-to-building and vehicle-to-vehicle collision in the running game.

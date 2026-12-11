@@ -1,5 +1,7 @@
 import { VehicleController } from '../vehicles/VehicleController.js';
 import { VehicleAI } from './VehicleAI.js';
+import { VehicleCollision } from '../vehicles/VehicleCollision.js';
+import { VehicleManager } from '../vehicles/VehicleManager.js';
 const ROUTES=[
  [{x:-200,z:-196},{x:-100,z:-196},{x:0,z:-196},{x:100,z:-196},{x:200,z:-196},{x:200,z:-104},{x:100,z:-104},{x:0,z:-104},{x:-100,z:-104},{x:-200,z:-104}],
  [{x:-196,z:200},{x:-196,z:100},{x:-196,z:0},{x:-196,z:-100},{x:-196,z:-200},{x:-104,z:-200},{x:-104,z:-100},{x:-104,z:0},{x:-104,z:100},{x:-104,z:200}],
@@ -9,8 +11,8 @@ const ROUTES=[
 const LIMITS={low:3,medium:6,high:9};
 export class TrafficManager {
  constructor(scene,lights,district=null){
-  this.scene=scene;this.trafficLights=lights;this.district=district;this.vehicles=[];this.quality='medium';this.playerVehicle=null;
-  for(let i=0;i<LIMITS.high;i++){const type=i===2?'bus':i===5?'truck':i%3===0?'taxi':'car',route=ROUTES[i%ROUTES.length],startIndex=i===2?7:(i*2)%route.length;const vehicle=new VehicleController(scene,type,i,district),ai=new VehicleAI(vehicle,route,i,lights,startIndex);vehicle.root.visible=false;this.vehicles.push({vehicle,ai,route,startIndex});}
+  this.scene=scene;this.trafficLights=lights;this.district=district;this.vehicles=[];this.quality='medium';this.playerVehicle=null;this.vehicleManager=new VehicleManager();
+  for(let i=0;i<LIMITS.high;i++){const type=i===2?'bus':i===5?'truck':i===3?'suv':i===7?'van':i%3===0?'taxi':'car',route=ROUTES[i%ROUTES.length],startIndex=i===2?7:(i*2)%route.length;const vehicle=new VehicleController(scene,type,i,district),ai=new VehicleAI(vehicle,route,i,lights,startIndex);vehicle.root.visible=false;this.vehicles.push({vehicle,ai,route,startIndex});this.vehicleManager.add(vehicle);}
   this.setQuality('medium');
  }
  setQuality(level){this.quality=level;this.limit=LIMITS[level]??LIMITS.medium;this.vehicles.forEach((e,i)=>{e.vehicle.root.visible=i<this.limit||e.vehicle===this.playerVehicle;if(e.vehicle.root.visible&&!e.vehicle.initialized){const p=e.route[e.startIndex],next=e.route[(e.startIndex+1)%e.route.length];e.vehicle.root.position.set(p.x,0,p.z);e.vehicle.root.rotation.y=Math.atan2(next.x-p.x,next.z-p.z);e.vehicle.initialized=true;}});}
@@ -24,10 +26,10 @@ export class TrafficManager {
   }
   if(this.playerVehicle)this.playerVehicle.updatePlayer(dt);
   const visible=this.vehicles.filter(e=>e.vehicle.root.visible);
-  for(let i=0;i<visible.length;i++)for(let j=i+1;j<visible.length;j++){const a=visible[i].vehicle,b=visible[j].vehicle,dx=b.root.position.x-a.root.position.x,dz=b.root.position.z-a.root.position.z,d=Math.hypot(dx,dz),min=(a.spec.width+b.spec.width)*.48;if(d>0&&d<min){const push=(min-d)*.5;a.root.position.x-=dx/d*push;a.root.position.z-=dz/d*push;b.root.position.x+=dx/d*push;b.root.position.z+=dz/d*push;a.speed*=.15;b.speed*=.15;}}
+  for(let i=0;i<visible.length;i++)for(let j=i+1;j<visible.length;j++)VehicleCollision.separate(visible[i].vehicle,visible[j].vehicle);
  }
  nearest(position,maxDistance=5){let result=null,best=maxDistance;for(const e of this.vehicles){const v=e.vehicle;if(!v.root.visible||v===this.playerVehicle)continue;const d=Math.hypot(v.root.position.x-position.x,v.root.position.z-position.z);if(d<best){best=d;result=v;}}return result;}
- enter(vehicle){this.playerVehicle=vehicle;vehicle.setPlayerMode(true);vehicle.root.visible=true;return vehicle;}
- exit(){if(!this.playerVehicle)return null;const v=this.playerVehicle;v.setPlayerMode(false);this.playerVehicle=null;return v;}
- dispose(){this.vehicles.forEach(e=>e.vehicle.dispose());}
+ enter(vehicle){if(!this.vehicleManager.enter(vehicle))return null;this.playerVehicle=vehicle;vehicle.root.visible=true;return vehicle;}
+ exit(){const v=this.vehicleManager.exit();if(v)this.playerVehicle=null;return v;}
+ dispose(){this.vehicleManager.dispose();this.vehicles.length=0;}
 }

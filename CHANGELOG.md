@@ -60,3 +60,8 @@
 - Added LOW / MEDIUM / HIGH runtime graphics settings with pixel-ratio, detail-distance, vegetation-density and optional shadow adjustments.
 - No third-party environment models or texture files were imported. The generated procedural assets are documented in `web-game/ASSET_LICENSES.md`.
 - Automated build and physical-device verification pending.
+
+
+## 2026-12-11 — Vehicle System Stage 3
+- Added configurable fixed-step vehicle movement, touch controls, third-person vehicle camera, collision response, gear/speed HUD and optional Web Audio vehicle tone.
+- Extended traffic vehicle classes and added automated vehicle-system tests.
