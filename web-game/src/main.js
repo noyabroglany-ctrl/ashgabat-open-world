@@ -64,7 +64,7 @@ function updateProgressHUD(){
  document.querySelector('#money-label').textContent='MANAT: '+economy.balance+' TMT';
  document.querySelector('#mission-label').textContent=active?'WEZIPE: '+active.title:'WEZIPE: Hemmesi tamamlandy';
  const nav=navigation.read(player.position);
- document.querySelector('#nav-label').textContent=nav?'UGUR: '+nav.waypoint.name+' · '+Math.round(nav.distance)+' m':'UGUR: —';
+ document.querySelector('#nav-label').textContent=nav?'UGUR: '+nav.waypoint.name+' · '+Math.round(nav.distance)+' m · '+Math.round((nav.heading*180/Math.PI+360)%360)+'°':'UGUR: —';
  document.querySelector('#buy-bike-button').disabled=ownedItems.includes('bike');
 }
 function applyMissionProgress(type,amount=1){
