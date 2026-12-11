@@ -76,7 +76,6 @@ export class ProceduralAssetFactory {
     if (type === 'taxi') addBox(root, 'TaxiRoofSign', this.mat('amber'), [.55, .15, .24], [0, height + .08, 0]);
     if (isVan) addBox(root, 'CargoPanel', paint, [width * .9, .7, length * .46], [0, height * .75, -.14]);
     root.userData.asset.dimensions = { width, height: height + (type === 'taxi' ? .23 : 0), length };
-    root.scale.multiplyScalar(options.scale ?? 1);
     return setModelMetadata(root, 'vehicles', seed, quality);
   }
   createSedan(o = {}) { return this.createVehicle('sedan', o); }
