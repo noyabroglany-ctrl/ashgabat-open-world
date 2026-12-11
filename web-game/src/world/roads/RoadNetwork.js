@@ -42,9 +42,9 @@ export function createRoadNetworkLayout() {
         });
       }
       for (const side of [-1, 1]) {
-        crosswalks.push({ axis: 'x', center, crossing, offset: side * 9.2 });
+        crosswalks.push({ axis: 'x', center, crossing, offset: side * 5.7 });
         crosswalks.push({ axis: 'z', center, crossing, offset: side * 9.2 });
-        stopLines.push({ axis: 'x', center, crossing, offset: side * 8.15 });
+        stopLines.push({ axis: 'x', center, crossing, offset: side * 7.0 });
         stopLines.push({ axis: 'z', center, crossing, offset: side * 8.15 });
       }
     }
