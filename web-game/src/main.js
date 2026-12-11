@@ -65,9 +65,14 @@ const missions=new MissionEngine([
 const navigation=new NavigationSystem(markers.map((marker,index)=>({id:'marker-'+index,name:'Nyşan '+(index+1),x:marker.position.x,z:marker.position.z})));
 let ownedItems=[];
 function updateProgressHUD(){
- const active=missions.active;
+ const active=missions.status();
  document.querySelector('#money-label').textContent='MANAT: '+economy.balance+' TMT';
  document.querySelector('#mission-label').textContent=active?'WEZIPE: '+active.title:'WEZIPE: Hemmesi tamamlandy';
+ const objectiveText=document.querySelector('#objective-text');
+ if(objectiveText){
+  const labels={collect:'NYŞANLAR',talk:'GEPLENIŞ',purchase:'SATYN ALMA'};
+  objectiveText.textContent=active?active.objectives.map(item=>(labels[item.type]??item.id.toUpperCase())+': '+item.current+'/'+item.target).join(' · '):'ÄHLI WEZIPELER TAMAMLANDY';
+ }
  const nav=navigation.read(player.position);
  document.querySelector('#nav-label').textContent=nav?'UGUR: '+nav.waypoint.name+' · '+Math.round(nav.distance)+' m · '+Math.round((nav.heading*180/Math.PI+360)%360)+'°':'UGUR: —';
  document.querySelector('#buy-bike-button').disabled=ownedItems.includes('bike');

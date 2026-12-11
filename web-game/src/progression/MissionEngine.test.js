@@ -22,3 +22,16 @@ test('mission state can be restored without accepting malformed progress', () =>
   assert.equal(restored.progress('x'),1);
   assert.equal(restored.restore({activeId:'unknown',progress:{}}),false);
 });
+
+test('mission status exposes bounded objective progress without leaking mutable state', () => {
+  const missions = new MissionEngine([{ id:'markers', title:'Nyşanlary tap', reward:40, objectives:[{id:'markers',type:'collect',target:5}] }]);
+  assert.deepEqual(missions.status().objectives[0], {id:'markers',type:'collect',current:0,target:5,complete:false});
+  missions.record('collect', 2);
+  const status = missions.status();
+  assert.equal(status.objectives[0].current, 2);
+  assert.equal(status.objectives[0].complete, false);
+  status.objectives[0].current = 99;
+  assert.equal(missions.progress('markers'), 2);
+  missions.record('collect', 3);
+  assert.equal(missions.status(), null);
+});

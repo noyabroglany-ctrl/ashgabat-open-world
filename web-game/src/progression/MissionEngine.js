@@ -26,6 +26,23 @@ export class MissionEngine {
     }
     return false;
   }
+  status() {
+    const mission = this.active;
+    if (!mission) return null;
+    const progress = this.progressState[mission.id] ?? {};
+    return {
+      id: mission.id,
+      title: mission.title,
+      reward: Math.max(0, Number(mission.reward) || 0),
+      objectives: mission.objectives.map((objective) => ({
+        id: objective.id,
+        type: objective.type,
+        current: progress[objective.id] ?? 0,
+        target: objective.target,
+        complete: (progress[objective.id] ?? 0) >= objective.target
+      }))
+    };
+  }
   claimedRewards() { return this.rewardTotal; }
   serialize() { return { activeId: this.activeId, progress: structuredClone(this.progressState), completed: [...this.completed], rewardTotal: this.rewardTotal }; }
   restore(data) {
