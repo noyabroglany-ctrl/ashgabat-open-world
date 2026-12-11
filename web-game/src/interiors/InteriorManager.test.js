@@ -24,6 +24,6 @@ test('entrance must be opened before exit',()=>{
  const building={id:'x',type:'shop',name:'Shop',index:0,record:{floors:2}};
  manager.buildings=[building];const player={position:new THREE.Vector3(0,0,0)},controller={district:{},floorY:0};
  manager.enter(building,player,controller,{});const exit={action:'exit'};
- assert.equal(manager.activate(exit,player,controller),'Ilki gapyny açyň.');
+ assert.equal(manager.activate(exit,player,controller),'Ilki giriş gapysyny açyň.');
  manager.active.doorOpen=true;assert.equal(manager.activate(exit,player,controller,{}),'Binadan daşary çykdyňyz.');manager.dispose();
 });

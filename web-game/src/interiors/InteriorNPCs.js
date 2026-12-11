@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 function makeNPC(root,materials,x,z,role,index){
  const group=new THREE.Group();group.name='interior-npc-'+role;group.position.set(x,0,z);
- const shirt=new THREE.MeshStandardMaterial({color:[0x42677b,0x826347,0x536b55,0x725b7d][index%4],roughness:.9});
+ const shirt=[materials.fabric,materials.wood,materials.green,materials.npcDark][index%4];
  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.62,3,6),shirt);body.position.y=1.02;group.add(body);
  const head=new THREE.Mesh(new THREE.SphereGeometry(.2,8,7),materials.npcSkin);head.position.y=1.58;group.add(head);
  const legs=[];

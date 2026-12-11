@@ -128,5 +128,5 @@ export class InteriorManager{
  update(dt){if(!this.active)return;this.elapsed+=dt;updateInteriorNPCs(this.active.npcs,this.elapsed);}
  setDaylight(value){this.daylight=value;if(this.active)this.active.floorRooms.forEach(room=>room.lighting.setDaylight(value));}
  setQuality(level){this.quality=level;this.factory.setQuality(level);if(this.active)this.active.floorRooms.forEach(room=>room.lighting.setQuality(level));}
- dispose(){if(this.active)this.active.floorRooms.forEach(room=>this.loader.dispose(room.root));this.hidePanel();this.factory.dispose();this.portalMaterial.dispose();for(const b of this.buildings)b.marker.removeFromParent();}
+ dispose(){if(this.active)this.active.floorRooms.forEach(room=>this.loader.dispose(room.root));this.hidePanel();this.factory.dispose();this.portalMaterial.dispose();for(const b of this.buildings){b.marker.traverse(o=>{if(o.geometry)o.geometry.dispose();});b.marker.removeFromParent();}}
 }
