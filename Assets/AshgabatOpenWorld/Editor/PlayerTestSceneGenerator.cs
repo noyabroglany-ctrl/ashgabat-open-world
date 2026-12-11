@@ -52,7 +52,7 @@ namespace AshgabatOpenWorld.Editor
 
             GameObject player = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             player.name = "Player";
-            player.transform.position = new Vector3(0f, 0.2f, -5f);
+            player.transform.position = new Vector3(0f, 0f, -5f);
 
             GameObject cameraObject = new GameObject("Main Camera");
             cameraObject.tag = "MainCamera";
