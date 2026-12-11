@@ -111,7 +111,8 @@ export class BuildingManager {
     makeInstances(this.scene, unitBox, this.materials.stone, bodyMatrices.stone);
     this.roofBands = makeInstances(this.scene, unitBox, this.materials.metal, trimMatrices);
     this.roofCaps = makeInstances(this.scene, unitBox, this.materials.polishedMarble, roofMatrices);
-    this.buildingRecords = records;\n    this.buildingCount = records.length;
+    this.buildingRecords = records;
+    this.buildingCount = records.length;
   }
   updateLOD(cameraPosition) {
     for (const item of this.lodItems) {

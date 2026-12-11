@@ -11,7 +11,8 @@ import { BusSystem } from './transport/BusSystem.js';
 import { InteractionManager } from './interactions/InteractionManager.js';
 import { AudioManager } from './audio/AudioManager.js';
 import { MiniMap } from './ui/MiniMap.js';
-import { VehicleHUD } from './ui/VehicleHUD.js';\nimport { InteriorManager } from './interiors/InteriorManager.js';
+import { VehicleHUD } from './ui/VehicleHUD.js';
+import { InteriorManager } from './interiors/InteriorManager.js';
 const root=document.querySelector('#game-root'),loading=document.querySelector('#loading'),countLabel=document.querySelector('#collect-count'),message=document.querySelector('#message'),complete=document.querySelector('#complete');
 const timeLabel=document.querySelector('#time-label'),timeButton=document.querySelector('#time-button'),speedButton=document.querySelector('#speed-button'),graphicsButton=document.querySelector('#graphics-button');
 const locationLabel=document.querySelector('#location-label'),stateLabel=document.querySelector('#player-state'),fpsLabel=document.querySelector('#fps-label');
@@ -20,11 +21,15 @@ const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,650),rende
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;root.prepend(renderer.domElement);
 const hemi=new THREE.HemisphereLight(0xe8f4ff,0x766b5c,1.6);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffe4b7,2.1);sun.position.set(-70,120,55);scene.add(sun);
 const district=new DistrictManager(scene),trafficLights=new TrafficLightSystem(scene),traffic=new TrafficManager(scene,trafficLights,district),buses=new BusSystem(scene,traffic),npcs=new NPCManager(scene,district,trafficLights);
-const interactions=new InteractionManager(),audio=new AudioManager(),miniMap=new MiniMap(document.querySelector('#mini-map')),vehicleHUD=new VehicleHUD(root);\nlet interiorManager=null;
+const interactions=new InteractionManager(),audio=new AudioManager(),miniMap=new MiniMap(document.querySelector('#mini-map')),vehicleHUD=new VehicleHUD(root);
+let interiorManager=null;
 const dayNight=new DayNightController(scene,sun,hemi,district.environment,(time,daylight)=>{const h=Math.floor(time),m=Math.floor((time-h)*60);timeLabel.textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');traffic.setNight(daylight<.25);interiorManager?.setDaylight(daylight);});
 let graphicsQuality=getSavedGraphicsQuality();
 function setGraphicsQuality(value){graphicsQuality=applyGraphicsQuality(renderer,district,sun,value);try{globalThis.localStorage?.setItem('ashgabat.graphicsQuality',graphicsQuality);}catch{}district.setQuality(graphicsQuality,GRAPHICS_QUALITY[graphicsQuality]);interiorManager?.setQuality(graphicsQuality);npcs.setQuality(graphicsQuality);traffic.setQuality(graphicsQuality);graphicsButton.textContent='GRAFIKA: '+GRAPHICS_QUALITY[graphicsQuality].label;}
-setGraphicsQuality(graphicsQuality);\ninteriorManager=new InteriorManager(scene,root,{quality:graphicsQuality});\ninteriorManager.registerBuildings(district.buildings.buildingRecords);\ngraphicsButton.addEventListener('click',()=>{const levels=['low','medium','high'];setGraphicsQuality(levels[(levels.indexOf(graphicsQuality)+1)%levels.length]);});
+setGraphicsQuality(graphicsQuality);
+interiorManager=new InteriorManager(scene,root,{quality:graphicsQuality});
+interiorManager.registerBuildings(district.buildings.buildingRecords);
+graphicsButton.addEventListener('click',()=>{const levels=['low','medium','high'];setGraphicsQuality(levels[(levels.indexOf(graphicsQuality)+1)%levels.length]);});
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,0);const playerModel=new PlayerModel(player),playerController=new PlayerController(player,district,playerModel);
 const markers=[],markerMaterial=new THREE.MeshStandardMaterial({color:0xffd980,metalness:.25,roughness:.3});
 for(const [x,z] of [[-145,-145],[145,-145],[-145,145],[145,145],[50,50]]){const g=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(.8,.12,6,18),markerMaterial);ring.rotation.x=Math.PI/2;g.add(ring);const orb=new THREE.Mesh(new THREE.OctahedronGeometry(.42),markerMaterial);orb.position.y=.45;g.add(orb);g.position.set(x,1.4,z);scene.add(g);markers.push(g);}
