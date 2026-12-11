@@ -3,6 +3,7 @@ import './style.css';
 import { DistrictManager, DayNightController } from './world/CityWorld.js';
 import { PlayerModel } from './player/PlayerModel.js';
 import { PlayerController } from './player/PlayerController.js';
+import { applyGraphicsQuality, getSavedGraphicsQuality, GRAPHICS_QUALITY } from './settings/GraphicsQuality.js';
 
 const root = document.querySelector('#game-root');
 const loading = document.querySelector('#loading');
@@ -12,6 +13,7 @@ const complete = document.querySelector('#complete');
 const timeLabel = document.querySelector('#time-label');
 const timeButton = document.querySelector('#time-button');
 const speedButton = document.querySelector('#speed-button');
+const graphicsButton = document.querySelector('#graphics-button');
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9fc5df);
@@ -39,11 +41,17 @@ const dayNight = new DayNightController(scene, sun, hemi, district.environment, 
   timeLabel.textContent = String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
 });
 
-const mat = (color, roughness = 0.85) => new THREE.MeshStandardMaterial({ color, roughness });
-function addBox(parent, w, h, d, material, x, y, z) {
-  const object = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-  object.position.set(x, y, z); parent.add(object); return object;
+let graphicsQuality = getSavedGraphicsQuality();
+function setGraphicsQuality(value) {
+  graphicsQuality = applyGraphicsQuality(renderer, district, sun, value);
+  try { globalThis.localStorage?.setItem('ashgabat.graphicsQuality', graphicsQuality); } catch {}
+  if (graphicsButton) graphicsButton.textContent = 'GRAFIKA: ' + GRAPHICS_QUALITY[graphicsQuality].label;
 }
+setGraphicsQuality(graphicsQuality);
+graphicsButton?.addEventListener('click', () => {
+  const levels = ['low', 'medium', 'high'];
+  setGraphicsQuality(levels[(levels.indexOf(graphicsQuality) + 1) % levels.length]);
+});
 
 // Player root and asynchronous realistic GLB loader; fallback stays visible if loading fails.
 const player = new THREE.Group();
@@ -119,7 +127,6 @@ function animate() {
 animate();
 loading.remove();
 
-// Time controls: cycle through day phases; speed button adjusts time progression.
 const times = [7.5, 12, 17.5, 21.5, 2.5];
 let timeIndex = 1, speedIndex = 0;
 timeButton.addEventListener('click', () => {
@@ -179,5 +186,6 @@ document.querySelector('#continue-button').addEventListener('click', () => {
 });
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.35));
+  renderer.setSize(innerWidth, innerHeight);
+  applyGraphicsQuality(renderer, district, sun, graphicsQuality);
 });

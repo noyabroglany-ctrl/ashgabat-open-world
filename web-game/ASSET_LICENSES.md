@@ -18,3 +18,12 @@ Sources:
 - https://ara3dgen.com/docs/engines/
 - https://makehuman.org/
 - https://mocap.cs.cmu.edu/
+
+## Stage 2 city environment assets
+
+- City buildings, landmark structures, road furniture, vegetation, fountain, and PBR texture maps are generated procedurally by project source code at runtime.
+- The marble, polished marble, concrete, stone, asphalt and ceramic base-colour/normal/roughness/AO maps are generated from deterministic Canvas pixel patterns in `src/world/buildings/BuildingMaterials.js`; no third-party texture file or external model is downloaded.
+- Procedural geometry and in-code texture patterns are original project-generated assets. No external asset license is required for these Stage 2 environment elements.
+- Glass, metal, water and foliage materials are created with Three.js material classes and project-defined parameters.
+- Landmark forms are original Ashgabat-inspired designs, not claimed to be accurate copies of a specific real building or monument.
+- Runtime texture canvases are 128×128 pixels per map and shared through material reuse; no large external texture pack is included.

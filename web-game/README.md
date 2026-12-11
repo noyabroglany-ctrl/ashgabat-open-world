@@ -37,3 +37,16 @@ The Android workflow generates the rigged player GLB from Ara 3D Gen CLI 0.9.0 b
 - License notes: `ASSET_LICENSES.md`
 
 If the GLB is unavailable during local development, the original capsule-style placeholder is displayed. GitHub Actions run #15 built and uploaded the new APK. It still needs to be installed and tested on a physical Android device. The workflow runs `npm test`, generates and validates the GLB including idle, patches the generated Android activity tag for landscape mode, and then packages the APK.
+
+
+## Stage 2 — city visual upgrade
+
+The city now uses modular procedural environment systems under `src/world/`:
+- `buildings/BuildingMaterials.js`, `BuildingDetails.js`, `BuildingVariants.js`
+- `roads/RoadDetails.js`
+- `landmarks/LandmarkManager.js`
+- `vegetation/VegetationManager.js`
+- `lighting/CityLighting.js`
+- `settings/GraphicsQuality.js`
+
+The city remains 500 × 500. Generated PBR maps are 128px CanvasTextures created at runtime; no external environment texture/model pack is required. The graphics button cycles LOW, MEDIUM and HIGH. These settings have not yet been validated on a physical Galaxy A17.

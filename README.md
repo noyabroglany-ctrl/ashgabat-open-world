@@ -48,3 +48,14 @@ The current environment uses procedural Three.js geometry and materials, not det
 - Android wrapper is set to landscape orientation after Capacitor generation.
 - See [Stage 1 technical notes](web-game/Documentation/STAGE_1_REALISTIC_PLAYER.md) and [asset licenses](web-game/ASSET_LICENSES.md).
 - The model is generated during CI and is not stored as a binary in Git. GitHub Actions run #15 succeeded and uploaded `ashgabat-open-world-debug-apk` (10,384,436-byte ZIP, available until 2027-03-11). The APK still needs installation and testing on a physical phone.
+
+
+## Stage 2 — city visual upgrade
+
+- Procedural PBR materials: white/polished marble, concrete, stone, asphalt and ceramic tile with generated base-colour, normal, roughness and AO maps.
+- Building variants include civic, residential, private homes, shops, cafes, malls, offices and multi-storey parking.
+- Shared instanced building shells, facade windows, balconies, road markings, street trees, shrubs and furniture reduce repeated geometry overhead.
+- Added original Ashgabat-inspired marble landmark tower, monumental arch and upgraded fountain; these are stylized original designs, not surveyed replicas.
+- Added bus shelters, road signs and static traffic-signal props (no traffic logic).
+- LOW / MEDIUM / HIGH graphics setting is available in the in-game time panel and is saved locally. HIGH enables a bounded 1024px directional shadow map.
+- No external city model or texture pack was imported. See `web-game/ASSET_LICENSES.md`.

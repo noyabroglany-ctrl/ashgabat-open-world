@@ -37,3 +37,15 @@
 - Added Stage 1 documentation and asset license notes.
 - GitHub Actions run #15 succeeded: animation mapping tests 2/2; GLB generated and validated (44,634 triangles, 11 clips); Vite build, Capacitor generation, landscape manifest patch, Gradle APK build and artifact upload all passed.
 - Artifact: `ashgabat-open-world-debug-apk`, ZIP size 10,384,436 bytes; expires 2027-03-11. No physical-device test or FPS claim is made.
+
+
+## 2026-12-11 — Stage 2 city visual upgrade
+
+- Refactored the procedural city into focused building, road, landmark, vegetation, lighting and graphics-quality modules without changing the active Three.js/Vite/Capacitor architecture.
+- Added generated PBR texture maps and reusable marble, polished marble, concrete, stone, asphalt, ceramic, glass and metal materials.
+- Added varied civic, residential, private-home, retail, cafe, mall, office and multi-storey parking building forms with facade windows, balconies, doors, columns and roof details.
+- Added original Ashgabat-inspired marble landmark tower, monumental arch and upgraded fountain.
+- Added bus shelters, road signs, static traffic-signal props, instanced street trees, shrubs, benches and street lights.
+- Added LOW / MEDIUM / HIGH runtime graphics settings with pixel-ratio, detail-distance, vegetation-density and optional shadow adjustments.
+- No third-party environment models or texture files were imported. The generated procedural assets are documented in `web-game/ASSET_LICENSES.md`.
+- Automated build and physical-device verification pending.

@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node --test src/player/*.test.js"
+    "test": "node --test"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",

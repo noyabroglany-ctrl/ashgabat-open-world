@@ -38,3 +38,16 @@
 - [x] Add Android landscape orientation and portrait preview warning.
 - [x] Verify GitHub Actions asset generation, tests (2/2), Vite build and Android APK (run #15 succeeded; artifact uploaded).
 - [ ] Install the resulting APK on Samsung Galaxy A17; test model rendering, skeletal deformation, idle/walk/run/jump, optional clips, joystick, camera, collision and frame rate.
+
+
+## Stage 2 — city visual upgrade
+
+- [x] Preserve the 500 × 500 city footprint, road grid, central park and Stage 1 player integration.
+- [x] Add shared PBR materials with generated base-colour, normal, roughness and AO maps.
+- [x] Add differentiated residential, civic, retail, cafe, mall, office, parking and private-house variants.
+- [x] Add windows, balcony details, doors, facade trims and night window lighting.
+- [x] Add original Ashgabat-inspired landmark tower, monumental arch and fountain details.
+- [x] Add asphalt/road markings, crosswalks, curbs, bus shelters, road signs and static signal props.
+- [x] Add instanced vegetation, street furniture and LOW/MEDIUM/HIGH graphics presets.
+- [ ] Verify automated tests, Vite production build and Android APK build in GitHub Actions.
+- [ ] Install on Samsung Galaxy A17; inspect visual quality, shadows, frame rate, touch controls, player collision and day/night transitions.

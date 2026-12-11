@@ -55,3 +55,17 @@ A committed source scaffold is not a verified playable game. Do not claim a succ
 - Generated GLB: 8,631,928 bytes, 44,634 triangles, 1 skin, 11 clips (Walk, Slouch walk, Model walk, Run, Walk backwards, Strafe left/right, Run leaning left/right, Jump, Idle). The model is 174 cm before runtime scaling to 1.82 m.
 - Uploaded artifact: `ashgabat-open-world-debug-apk`, ZIP size 10,384,436 bytes, expires 2027-03-11. The APK build is verified; installation and runtime behavior are not.
 - No installation or runtime test on the Samsung Galaxy A17 has been performed. Model appearance on-device, skeletal deformation, animation transitions, touch controls, collision and FPS still require device testing.
+
+
+## Stage 2 — city architecture, PBR materials and Ashgabat-inspired landmarks
+
+- Active branch: `web-game-threejs`; Stage 1 player model, animation controller, PlayerController, joystick, camera drag, jump/run controls and collision interface are retained.
+- Kept the 500 × 500 district footprint, road grid, lot centers and central park location.
+- Added modular BuildingMaterials, BuildingDetails and BuildingVariants modules. City materials use MeshStandardMaterial / MeshPhysicalMaterial with generated 128px base-colour, normal, roughness and AO maps.
+- Building shells are batched by shared instanced geometry/material groups. Facade windows, selected lit windows, balcony rails, doors, storefront bands and civic columns add architectural variation.
+- Building categories include residential, private house, retail, cafe, mall, civic, office and multi-storey parking.
+- Added RoadDetails, LandmarkManager, VegetationManager and CityLighting modules. Road markings/curbs, street trees, shrubs, flowers, benches and lamps use instancing where appropriate.
+- Added original Ashgabat-inspired marble tower, monumental arch and upgraded fountain. These are stylistic original designs, not exact or surveyed replicas of named landmarks.
+- Added LOW / MEDIUM / HIGH graphics presets. Pixel ratio, facade detail visibility, vegetation instance count and optional directional shadow map are adjusted at runtime; preference is stored locally.
+- No third-party city models or texture files were imported. PBR maps are generated in code. Stage 1 Ara 3D Gen character pipeline remains unchanged.
+- Verification for this stage is pending until the new GitHub Actions run completes. No Samsung Galaxy A17 runtime or FPS result is claimed.
