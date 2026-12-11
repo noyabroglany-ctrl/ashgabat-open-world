@@ -2,15 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createInteriorMaterials } from './InteriorMaterials.js';
-import { createInteriorNPCs, upgradeInteriorNPCs, setInteriorNPCState, updateInteriorNPCs } from './InteriorNPCs.js';
+import { createInteriorNPCs, upgradeInteriorNPCs, setInteriorNPCState, updateInteriorNPCs, disposeInteriorNPCs } from './InteriorNPCs.js';
+import { InteriorLoader } from './InteriorLoader.js';
 
 test('interior NPCs upgrade to independent animated GLB clones', () => {
   const root = new THREE.Group();
-  const materials = createInteriorMaterials('low');
-  const npcs = createInteriorNPCs(root, 'restaurant', materials);
+  const npcs = createInteriorNPCs(root, 'restaurant', createInteriorMaterials('low'));
   const template = new THREE.Group();
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
-  template.add(mesh);
+  template.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial()));
   const idle = new THREE.AnimationClip('Idle-loop', 1, [
     new THREE.NumberKeyframeTrack('.position[y]', [0, 1], [0, 0.2])
   ]);
@@ -27,11 +26,26 @@ test('interior NPCs upgrade to independent animated GLB clones', () => {
 test('NPC animation state reports unavailable clips without throwing', () => {
   const root = new THREE.Group();
   const npcs = createInteriorNPCs(root, 'shop', createInteriorMaterials('low'));
-  const template = new THREE.Group();
   const idle = new THREE.AnimationClip('Idle-loop', 1, [
     new THREE.NumberKeyframeTrack('.position[y]', [0, 1], [0, 0.1])
   ]);
-  upgradeInteriorNPCs(npcs, { scene: template, animations: [idle] }, 'low');
+  upgradeInteriorNPCs(npcs, { scene: new THREE.Group(), animations: [idle] }, 'low');
   assert.equal(setInteriorNPCState(npcs[0], 'talk'), false);
   assert.equal(setInteriorNPCState(npcs[0], 'idle'), true);
+});
+
+test('disposing an interior does not dispose geometry shared with the cached GLB', () => {
+  const root = new THREE.Group();
+  const npcs = createInteriorNPCs(root, 'shop', createInteriorMaterials('low'));
+  const geometry = new THREE.BoxGeometry(1, 1, 1);
+  let disposed = false;
+  geometry.addEventListener('dispose', () => { disposed = true; });
+  const template = new THREE.Group();
+  template.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial()));
+  upgradeInteriorNPCs(npcs, { scene: template, animations: [] }, 'low');
+  const room = new THREE.Group();
+  room.add(root);
+  disposeInteriorNPCs(npcs);
+  new InteriorLoader().dispose(room);
+  assert.equal(disposed, false);
 });

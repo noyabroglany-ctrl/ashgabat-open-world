@@ -70,6 +70,7 @@ function applyRoleMaterial(model, role, quality) {
       return copy;
     });
     object.material = Array.isArray(object.material) ? cloned : cloned[0];
+    object.userData.sharedAssetGeometry = true;
     object.castShadow = false;
     object.receiveShadow = false;
     object.frustumCulled = true;

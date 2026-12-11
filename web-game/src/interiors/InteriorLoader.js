@@ -8,5 +8,5 @@ export class InteriorLoader{
   if(!this.characterPromise)this.characterPromise=this.gltf.loadAsync(url).catch(error=>{this.characterPromise=null;throw error;});
   return this.characterPromise;
  }
- dispose(root){if(!root)return;root.traverse(o=>{if(o.isMesh)o.geometry?.dispose?.();});root.removeFromParent();}
+ dispose(root){if(!root)return;root.traverse(o=>{if(o.isMesh&&!o.userData.sharedAssetGeometry)o.geometry?.dispose?.();});root.removeFromParent();}
 }
