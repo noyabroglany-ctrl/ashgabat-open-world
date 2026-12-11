@@ -15,13 +15,14 @@
 - [x] Add Animator Controller/placeholder clip generation.
 - [x] Add FPS/state HUD and pause/resume UI.
 - [x] Add Player_Test scene generator and Android build entry point.
+- [x] Add UGUI package dependency for the generated mobile interface.
 - [ ] Run Stage 2 scene generator in Unity Editor.
 - [ ] Inspect Player prefab and all serialized references.
 - [ ] Verify C# compilation and resolve all warnings/errors.
 - [ ] Test idle/walk/run/jump/fall/land transitions in Play Mode.
 - [ ] Test ground, slope, obstacle, wall and stair movement.
 - [ ] Test simultaneous joystick + camera touch and button routing on Android.
-- [ ] Build ARM64 APK with GitHub Actions.
+- [ ] Diagnose failed GitHub Actions Unity build and obtain a successful APK artifact.
 - [ ] Install and profile on a physical Android device.
 
 ## Later stages — not started
