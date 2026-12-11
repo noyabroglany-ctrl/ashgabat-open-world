@@ -7,7 +7,7 @@ This stage replaces the capsule placeholder with a rigged human GLB while retain
 ## Asset pipeline
 
 - Ara 3D Gen CLI is pinned to version 0.9.0 in GitHub Actions.
-- The pipeline exports **The Adventurer** at medium detail with the locomotion and jump animation groups.
+- The pipeline exports **The Adventurer** at medium detail with the locomotion and jump groups plus the explicit idle clip.
 - The GLB is generated into the build workspace and copied to public/assets/characters/player.glb; it is not checked into Git.
 - verify-character-glb.mjs checks the GLB 2.0 header, file length, skin/skeleton data, and the presence of idle, walk, run and jump clips before Vite runs.
 - The source repository includes the asset license record in ASSET_LICENSES.md.

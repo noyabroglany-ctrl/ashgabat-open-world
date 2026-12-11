@@ -50,7 +50,7 @@ jobs:
         working-directory: web-game
         run: |
           mkdir -p public/assets/characters .generated-character
-          npx --yes "ara3d@${ARA3D_VERSION}" export --preset "The Adventurer" --detail medium --animations locomotion,jump --out .generated-character
+          npx --yes "ara3d@${ARA3D_VERSION}" export --preset "The Adventurer" --detail medium --animations locomotion,jump,idle --out .generated-character
           MODEL_PATH="$(find .generated-character -type f -iname '*.glb' -print -quit)"
           test -n "$MODEL_PATH"
           cp "$MODEL_PATH" public/assets/characters/player.glb

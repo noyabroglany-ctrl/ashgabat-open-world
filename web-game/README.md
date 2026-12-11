@@ -25,7 +25,7 @@ This is a first playable prototype scaffold, not a full city simulation. Buildin
 
 ## Stage 1 — realistic player
 
-The Android workflow generates the rigged player GLB from Ara 3D Gen CLI 0.9.0 before the Vite build. The generated model is medium detail and includes locomotion and jump animation groups. It is not committed as a binary.
+The Android workflow generates the rigged player GLB from Ara 3D Gen CLI 0.9.0 before the Vite build. The generated model is medium detail and includes the locomotion and jump groups plus the explicit idle clip. It is not committed as a binary.
 
 - Player loader: `src/player/PlayerModel.js`
 - Animation controller: `src/player/PlayerAnimationController.js`
