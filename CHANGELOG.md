@@ -25,3 +25,14 @@
 
 - Added CharacterController player movement, third-person camera, mobile controls, HUD/pause and Editor scene generator.
 - Unity Editor generation, compilation, Play Mode, Android build and physical-device tests remain pending.
+
+
+## 2026-12-11 — Stage 1 realistic player implementation
+
+- Added a generated rigged human GLB pipeline using Ara 3D Gen CLI 0.9.0; character binaries are generated in CI, not committed.
+- Added PlayerModel, PlayerAnimationController, PlayerController, CharacterAssets and AnimationClipMap modules.
+- Added actual-clip-only animation lookup, cross-fades and a fallback placeholder for model load failures.
+- Integrated the model and controller into the existing main.js while retaining the district, joystick, camera drag, jump/run controls and collision interface.
+- Added animation clip mapping tests, GLB skeleton/animation validation and Android landscape manifest patch.
+- Added Stage 1 documentation and asset license notes.
+- CI and physical-device verification pending.

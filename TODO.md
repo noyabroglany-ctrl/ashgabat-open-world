@@ -26,3 +26,15 @@
 
 - [x] Unity 6 project structure, URP package and Stage 1/2 source.
 - [ ] Unity Editor scene/prefab generation, compilation, Play Mode and device verification (only if Unity route is resumed).
+
+
+## Stage 1 — realistic player character
+
+- [x] Add GLTFLoader-based player model module with a capsule fallback.
+- [x] Add AnimationMixer controller with cross-fades and actual-clip-only mapping.
+- [x] Move player movement and jump physics into PlayerController while retaining existing mobile controls.
+- [x] Add animation mapping tests and a GLB validation script.
+- [x] Add Ara 3D Gen CI asset generation and caching; keep the generated binary out of Git.
+- [x] Add Android landscape orientation and portrait preview warning.
+- [ ] Verify GitHub Actions asset generation, tests, Vite build and Android APK after the Stage 1 commit.
+- [ ] Install the resulting APK on Samsung Galaxy A17; test model rendering, skeletal deformation, idle/walk/run/jump, optional clips, joystick, camera, collision and frame rate.

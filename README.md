@@ -38,3 +38,13 @@ See `PROJECT_STATUS.md`, `TODO.md` and `CHANGELOG.md`. The Stage 3 source is com
 
 The current environment uses procedural Three.js geometry and materials, not detailed imported landmark models. It does not yet include building interiors, functioning traffic signals, vehicles, pedestrian AI, baked GI, Unity Scenes/Prefabs or Unity LOD Groups. The Unity 6 / URP source remains preserved but inactive.
 
+
+
+## Stage 1 — realistic player character
+
+- Added a generated, rigged human GLB pipeline using Ara 3D Gen (pinned CLI version 0.9.0) on GitHub Actions.
+- Added Three.js GLTFLoader integration, AnimationMixer cross-fades, clip-name matching and a capsule fallback.
+- Player movement/physics now lives in a dedicated PlayerController; the existing joystick, camera drag, city collision and run/jump UI remain connected.
+- Android wrapper is set to landscape orientation after Capacitor generation.
+- See [Stage 1 technical notes](web-game/Documentation/STAGE_1_REALISTIC_PLAYER.md) and [asset licenses](web-game/ASSET_LICENSES.md).
+- The model is generated during CI and is not stored as a binary in Git. The APK workflow must finish successfully before the new APK is available.

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import './style.css';
 import { DistrictManager, DayNightController } from './world/CityWorld.js';
+import { PlayerModel } from './player/PlayerModel.js';
+import { PlayerController } from './player/PlayerController.js';
 
 const root = document.querySelector('#game-root');
 const loading = document.querySelector('#loading');
@@ -43,16 +45,12 @@ function addBox(parent, w, h, d, material, x, y, z) {
   object.position.set(x, y, z); parent.add(object); return object;
 }
 
-// Player appearance and Stage 2 mobile controls are preserved.
+// Player root and asynchronous realistic GLB loader; fallback stays visible if loading fails.
 const player = new THREE.Group();
 scene.add(player);
-const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.48, 0.9, 4, 8), mat(0x344f62));
-body.position.y = 1.05; player.add(body);
-const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), mat(0xc89b76));
-head.position.y = 1.95; player.add(head);
-const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.28, 0.42), mat(0xb99553));
-shirt.position.set(0, 1.25, 0.02); player.add(shirt);
 player.position.set(0, 0, 0);
+const playerModel = new PlayerModel(player);
+const playerController = new PlayerController(player, district, playerModel);
 
 const markers = [];
 const markerMaterial = new THREE.MeshStandardMaterial({ color: 0xffd980, metalness: 0.25, roughness: 0.3 });
@@ -66,7 +64,7 @@ for (const [x, z] of markerPositions) {
   group.position.set(x, 1.4, z); scene.add(group); markers.push(group);
 }
 
-let found = 0, yaw = 0, pitch = 0.24, jumpVelocity = 0, onGround = true, running = false;
+let found = 0, yaw = 0, pitch = 0.24, running = false;
 const input = { x: 0, y: 0 };
 const clock = new THREE.Clock();
 const target = new THREE.Vector3();
@@ -95,27 +93,7 @@ function updateCamera(dt) {
 }
 
 function updatePlayer(dt) {
-  const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-  const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-  const move = new THREE.Vector3().addScaledVector(right, input.x).addScaledVector(forward, -input.y);
-  if (move.lengthSq() > 0.02) {
-    move.normalize();
-    const speed = running ? 8.2 : 4.5;
-    const step = move.multiplyScalar(speed * dt);
-    const nextX = player.position.clone(); nextX.x += step.x;
-    if (!district.collides(nextX, 0.62)) player.position.x = nextX.x;
-    const nextZ = player.position.clone(); nextZ.z += step.z;
-    if (!district.collides(nextZ, 0.62)) player.position.z = nextZ.z;
-    player.rotation.y = Math.atan2(step.x, step.z);
-    body.rotation.x = Math.sin(clock.elapsedTime * 10) * 0.045;
-  }
-  player.position.x = clamp(player.position.x, -244, 244);
-  player.position.z = clamp(player.position.z, -244, 244);
-  if (!onGround) {
-    jumpVelocity -= 19 * dt;
-    player.position.y += jumpVelocity * dt;
-    if (player.position.y <= 0) { player.position.y = 0; jumpVelocity = 0; onGround = true; }
-  }
+  playerController.update(dt, { yaw, input, running });
   for (let i = 0; i < markers.length; i++) {
     const marker = markers[i];
     if (!marker.visible) continue;
@@ -129,7 +107,6 @@ function updatePlayer(dt) {
     }
   }
 }
-
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.04);
@@ -192,7 +169,7 @@ function endLook(e) { if (e.pointerId === lookPointer) lookPointer = null; }
 renderer.domElement.addEventListener('pointerup', endLook);
 renderer.domElement.addEventListener('pointercancel', endLook);
 document.querySelector('#jump-button').addEventListener('pointerdown', e => {
-  e.preventDefault(); if (onGround) { jumpVelocity = 7; onGround = false; }
+  e.preventDefault(); playerController.jump();
 });
 const runButton = document.querySelector('#run-button');
 runButton.addEventListener('pointerdown', e => { e.preventDefault(); running = true; });

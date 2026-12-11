@@ -21,3 +21,19 @@ It installs dependencies, builds the web client, creates the Capacitor Android w
 
 ## Known limitations
 This is a first playable prototype scaffold, not a full city simulation. Buildings and the player are procedural placeholders. No traffic AI, pedestrian AI, detailed landmarks, save system, audio, missions beyond the collectible test, or performance test on a physical device is included yet.
+
+
+## Stage 1 — realistic player
+
+The Android workflow generates the rigged player GLB from Ara 3D Gen CLI 0.9.0 before the Vite build. The generated model is medium detail and includes locomotion and jump animation groups. It is not committed as a binary.
+
+- Player loader: `src/player/PlayerModel.js`
+- Animation controller: `src/player/PlayerAnimationController.js`
+- Movement/physics: `src/player/PlayerController.js`
+- Asset URL: `/assets/characters/player.glb`
+- Tests: `npm test`
+- Asset validation: `node scripts/verify-character-glb.mjs public/assets/characters/player.glb`
+- Landscape manifest patch: `scripts/set-android-landscape.mjs`
+- License notes: `ASSET_LICENSES.md`
+
+If the GLB is unavailable during local development, the original capsule-style placeholder is displayed. The new APK must be built by GitHub Actions, then installed and tested on a physical Android device.

@@ -14,6 +14,9 @@ permissions:
 jobs:
   build-android:
     runs-on: ubuntu-latest
+    env:
+      ARA3D_VERSION: 0.9.0
+      ARA3D_CACHE: ${{ github.workspace }}/.ara3d-cache
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -22,6 +25,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Cache Ara character data
+        uses: actions/cache@v4
+        with:
+          path: .ara3d-cache
+          key: ara3d-data-${{ env.ARA3D_VERSION }}
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -33,6 +42,20 @@ jobs:
         working-directory: web-game
         run: npm install
 
+      - name: Test animation clip mapping
+        working-directory: web-game
+        run: npm test
+
+      - name: Generate and verify realistic player GLB
+        working-directory: web-game
+        run: |
+          mkdir -p public/assets/characters .generated-character
+          npx --yes "ara3d@${ARA3D_VERSION}" export --preset "The Adventurer" --detail medium --animations locomotion,jump --out .generated-character
+          MODEL_PATH="$(find .generated-character -type f -iname '*.glb' -print -quit)"
+          test -n "$MODEL_PATH"
+          cp "$MODEL_PATH" public/assets/characters/player.glb
+          node scripts/verify-character-glb.mjs public/assets/characters/player.glb
+
       - name: Build web game
         working-directory: web-game
         run: npm run build
@@ -42,6 +65,7 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+          node scripts/set-android-landscape.mjs android/app/src/main/AndroidManifest.xml
 
       - name: Build debug APK
         working-directory: web-game/android

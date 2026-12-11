@@ -34,3 +34,22 @@ The Unity 6 / URP source is preserved in the repository but is not the active bu
 ## Verification policy
 
 A committed source scaffold is not a verified playable game. Do not claim a successful web build, APK build, installation, collision test or device performance result without its actual result.
+
+
+## Stage 1 — realistic player model and skeletal animation (implementation added; CI verification pending)
+
+- Active branch remains `web-game-threejs`; no changes to `main` and no new repository.
+- Added `web-game/src/player/PlayerModel.js`, `PlayerAnimationController.js`, `PlayerController.js`, `CharacterAssets.js` and `AnimationClipMap.js`.
+- The current capsule placeholder remains as a runtime fallback if the local GLB fails to load.
+- GitHub Actions now generates a medium-detail rigged GLB from Ara 3D Gen CLI 0.9.0, caches the source data, validates the GLB skeleton and required idle/walk/run/jump clips, and bundles it through Vite.
+- Animation mapping only selects clips actually present in the GLB. Fall, land, turn and stop are optional and are not fabricated if absent.
+- Existing Three.js/Vite/Capacitor architecture, procedural city, joystick, camera drag, collision checks and jump/run controls remain in place.
+- Android manifest is patched to landscape orientation after Capacitor sync; browser preview shows a portrait-orientation warning.
+- Added tests for animation clip-name mapping and missing optional clips; CI runs them before asset generation.
+- Asset source and licensing notes: `web-game/ASSET_LICENSES.md`.
+- Stage documentation: `web-game/Documentation/STAGE_1_REALISTIC_PLAYER.md`.
+
+### Stage 1 verification boundary
+
+- Source files and workflow changes have been authored, but the new GitHub Actions run has not yet been checked. Do not call the generated GLB, Vite bundle or new APK verified until the workflow completes and its logs/artifact are inspected.
+- No installation or runtime test on the Samsung Galaxy A17 has been performed. Model appearance, skeletal deformation, animation transitions, touch controls, collision and FPS still require device testing.
