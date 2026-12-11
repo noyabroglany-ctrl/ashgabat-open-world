@@ -47,6 +47,7 @@ export class RoadManager {
     ground.rotation.x = -Math.PI / 2;
 
     // Five north-south and five east-west avenues, with sidewalks and lane markings.
+    this.dashCount = 0; this.crossCount = 0;
     const roadMat = mats.asphalt;
     for (let p = -200; p <= 200; p += 100) {
       const vertical = mesh(new THREE.PlaneGeometry(15, 500), roadMat, this.scene, p, -0.08, 0);
@@ -59,18 +60,27 @@ export class RoadManager {
         const hz = mesh(new THREE.PlaneGeometry(500, 3.2), mats.sidewalk, this.scene, 0, -0.04, p + side * 9.1);
         hz.rotation.x = -Math.PI / 2;
       }
-      for (let z = -240; z <= 240; z += 12) {
-        box(this.scene, 0.18, 0.025, 4.5, mats.line, p, 0.015, z);
-        box(this.scene, 4.5, 0.025, 0.18, mats.line, z, 0.018, p);
+      // Instanced lane markings: hundreds of marks in two draw calls.
+      if (!this.dashes) {
+        this.dashes = new THREE.InstancedMesh(new THREE.BoxGeometry(0.18, 0.025, 4.5), mats.line, 420);
+        this.crosswalks = new THREE.InstancedMesh(new THREE.BoxGeometry(0.72, 0.035, 5.2), mats.line, 1100);
       }
-      // Crosswalks at each grid junction.
+      const dummy = new THREE.Object3D();
+      for (let z = -240; z <= 240; z += 12) {
+        dummy.position.set(p, 0.015, z); dummy.updateMatrix(); this.dashes.setMatrixAt(this.dashCount++, dummy.matrix);
+        dummy.position.set(z, 0.018, p); dummy.rotation.y = Math.PI / 2; dummy.updateMatrix(); this.dashes.setMatrixAt(this.dashCount++, dummy.matrix); dummy.rotation.y = 0;
+      }
+      // Four compact zebra-crossing groups at each junction.
       for (let q = -200; q <= 200; q += 100) {
         for (let n = -5; n <= 5; n++) {
-          box(this.scene, 0.72, 0.035, 5.2, mats.line, p + n * 0.92, 0.035, q + 10.5);
-          box(this.scene, 5.2, 0.035, 0.72, mats.line, q + 10.5, 0.035, p + n * 0.92);
+          dummy.position.set(p + n * 0.92, 0.035, q + 10.5); dummy.updateMatrix(); this.crosswalks.setMatrixAt(this.crossCount++, dummy.matrix);
+          dummy.position.set(q + 10.5, 0.035, p + n * 0.92); dummy.rotation.y = Math.PI / 2; dummy.updateMatrix(); this.crosswalks.setMatrixAt(this.crossCount++, dummy.matrix); dummy.rotation.y = 0;
         }
       }
     }
+    this.dashes.count = this.dashCount; this.dashes.instanceMatrix.needsUpdate = true;
+    this.crosswalks.count = this.crossCount; this.crosswalks.instanceMatrix.needsUpdate = true;
+    this.scene.add(this.dashes, this.crosswalks);
     // Curbs, bus stops and road signs at selected corners.
     for (let p = -200; p <= 200; p += 100) {
       for (let side of [-1, 1]) {
@@ -241,10 +251,12 @@ export class EnvironmentManager {
           box(this.scene, 2.2, 0.35, 0.65, mats.gold, x, 0.62, z);
           const pole = mesh(new THREE.CylinderGeometry(0.08, 0.12, 5.8, 7), mats.lamp, this.scene, x + side * 2.3, 2.9, z);
           box(this.scene, 0.85, 0.16, 0.25, mats.gold, x + side * 2.3, 5.75, z);
-          const bulb = new THREE.PointLight(0xffdca0, 0, 22, 2);
-          bulb.position.set(x + side * 2.3, 5.55, z);
-          this.scene.add(bulb);
-          this.lamps.push(bulb);
+          const glowMat = new THREE.MeshStandardMaterial({ color: 0xffdfa5, emissive: 0xffc66e, emissiveIntensity: 0 });
+          const glow = mesh(new THREE.SphereGeometry(0.22, 6, 5), glowMat, this.scene, x + side * 2.3, 5.55, z);
+          // Only a small subset uses real point lights; emissive bulbs carry the rest.
+          const bulb = this.lamps.length % 10 === 0 ? new THREE.PointLight(0xffdca0, 0, 18, 2) : null;
+          if (bulb) { bulb.position.copy(glow.position); this.scene.add(bulb); }
+          this.lamps.push({ light: bulb, glow: glowMat });
         }
       }
     }
@@ -270,7 +282,11 @@ export class DayNightController {
     sky.lerp(new THREE.Color(0xe9a16e), Math.max(0, dusk) * 0.36);
     this.scene.background.copy(sky);
     this.scene.fog.color.copy(sky);
-    for (const lamp of this.environment.lamps) lamp.intensity = daylight < 0.25 ? 1.35 : 0;
+    for (const lamp of this.environment.lamps) {
+      const night = daylight < 0.25;
+      if (lamp.light) lamp.light.intensity = night ? 1.0 : 0;
+      lamp.glow.emissiveIntensity = night ? 1.8 : 0;
+    }
     if (this.onTime) this.onTime(this.time, daylight);
   }
   setTime(value) { this.time = ((value % 24) + 24) % 24; this.update(0); }
