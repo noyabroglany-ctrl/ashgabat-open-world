@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {InteriorFactory} from './InteriorFactory.js';
 import {InteriorLoader} from './InteriorLoader.js';
 import {InteriorCollision} from './InteriorCollision.js';
-import {updateInteriorNPCs} from './InteriorNPCs.js';
+import {updateInteriorNPCs,upgradeInteriorNPCs,disposeInteriorNPCs,setInteriorNPCState} from './InteriorNPCs.js';
 const TYPES=[
  {type:'shop',name:'Ýerli dükan',match:r=>r.type==='shop'},
  {type:'apartment',name:'Ýaşaýyş öýi',match:r=>r.type==='residential'||r.type==='house'},
@@ -49,6 +49,8 @@ export class InteriorManager{
   const room=this.loader.createProcedural({id:building.id,type:building.type,name:building.name,center,materials:this.factory.materials,quality:this.quality});
   this.scene.add(room.root);this.savedExteriorPosition=player.position.clone();this.savedExteriorDistrict=controller.district;this.savedYaw=camera.yaw?.()??0;
   this.active={...room,building,floorRooms:[room],floorIndex:0,doorOpen:false};
+  const activeRoom=this.active;
+  this.loader.loadCharacterTemplate().then(gltf=>{if(this.active===activeRoom)upgradeInteriorNPCs(activeRoom.npcs,gltf,this.quality);}).catch(error=>console.warn('[InteriorManager] Interior NPC GLB unavailable; procedural fallback retained.',error));
   player.position.set(room.spawn.x,0,room.spawn.z);controller.floorY=0;
   controller.district=new InteriorCollision(center,room.width,room.depth,room.furnitureColliders);
   controller.movementBounds={minX:center.x-room.width/2+.7,maxX:center.x+room.width/2-.7,minZ:center.z-room.depth/2+.7,maxZ:center.z+room.depth/2-.7};
@@ -73,6 +75,7 @@ export class InteriorManager{
   }
   if(item.action==='door'){this.active.doorOpen=!this.active.doorOpen;this.active.doorPivot.rotation.y=this.active.doorOpen?-1.15:0;return this.active.doorOpen?'Giriş gapysy açyldy.':'Giriş gapysy ýapyldy.';}
   if(item.action==='internalDoor'){const door=this.active.internalDoors?.[item.doorIndex];if(!door)return false;door.open=!door.open;door.pivot.rotation.y=door.open?-1.15:0;return door.open?'Otagyň gapysy açyldy.':'Otagyň gapysy ýapyldy.';}
+  if(item.action==='talk'){setInteriorNPCState(item.npc,'talk');this.showPanel('GEPLENIŞ',({shopkeeper:'Harytlar bilen kömek edip bilerin.',worker:'Sargytlaryňyz taýýar.',customer:'Salam! Şäher nähili?',receptionist:'Hoş geldiňiz. Size nähili kömek edip bilerin?',staff:'Işler kadaly dowam edýär.'})[item.npc?.userData?.role]??'Salam!');return 'NPC bilen gepleşdiňiz.';}
   if(item.action==='product'){this.showShopPanel();return 'Dükan önümleri açyldy.';}
   if(item.action==='checkout'){this.showCheckoutPanel();return 'Kassa açyldy.';}
   if(item.action==='menu'){this.showPanel('Restoran menýusy','Çorba · 25 TMT\nPalaw · 45 TMT\nÇaý · 8 TMT\nBu diňe oýun içindäki demonstrasion menýu.');return 'Restoran menýusy açyldy.';}
@@ -115,7 +118,7 @@ export class InteriorManager{
  }
  exit(player,controller,camera={}){
   if(!this.active)return false;const outside=this.savedExteriorPosition;
-  this.active.floorRooms.forEach(room=>this.loader.dispose(room.root));this.active=null;player.position.copy(outside);
+  this.active.floorRooms.forEach(room=>{disposeInteriorNPCs(room.npcs);this.loader.dispose(room.root);});this.active=null;player.position.copy(outside);
   controller.district=this.savedExteriorDistrict;controller.movementBounds=null;controller.floorY=0;
   camera.setYaw?.(this.savedYaw);camera.setPitch?.(.24);this.savedExteriorPosition=null;this.savedExteriorDistrict=null;this.hidePanel();return 'Binadan daşary çykdyňyz.';
  }
@@ -126,8 +129,8 @@ export class InteriorManager{
   panel.append(heading,content,close);this.uiRoot.append(panel);this.panel=panel;
  }
  hidePanel(){this.panel?.remove();this.panel=null;}
- update(dt){if(!this.active)return;this.elapsed+=dt;updateInteriorNPCs(this.active.npcs,this.elapsed);}
+ update(dt){if(!this.active)return;this.elapsed+=dt;updateInteriorNPCs(this.active.npcs,dt);}
  setDaylight(value){this.daylight=value;if(this.active)this.active.floorRooms.forEach(room=>room.lighting.setDaylight(value));}
  setQuality(level){this.quality=level;this.factory.setQuality(level);if(this.active)this.active.floorRooms.forEach(room=>room.lighting.setQuality(level));}
- dispose(){if(this.active)this.active.floorRooms.forEach(room=>this.loader.dispose(room.root));this.hidePanel();this.factory.dispose();this.portalMaterial.dispose();for(const b of this.buildings){b.marker?.traverse?.(o=>{if(o.geometry)o.geometry.dispose();});b.marker?.removeFromParent?.();}}
+ dispose(){if(this.active)this.active.floorRooms.forEach(room=>{disposeInteriorNPCs(room.npcs);this.loader.dispose(room.root);});this.hidePanel();this.factory.dispose();this.portalMaterial.dispose();for(const b of this.buildings){b.marker?.traverse?.(o=>{if(o.geometry)o.geometry.dispose();});b.marker?.removeFromParent?.();}}
 }
