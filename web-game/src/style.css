@@ -10,3 +10,9 @@ html,body,#game-root,#hud,#hud * ,#joystick-zone,#joystick-zone * ,#actions,#act
 #game-root { -webkit-tap-highlight-color:transparent; }
 button { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 #diagnostics-output { -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
+
+#progress-panel{position:absolute;top:78px;left:12px;z-index:12;display:flex;flex-direction:column;gap:5px;max-width:min(220px,48vw);padding:9px;background:rgba(8,17,26,.82);border:1px solid rgba(255,255,255,.16);border-radius:10px;color:#f2f5f7;font:600 11px system-ui;pointer-events:auto}
+#progress-panel strong{font-size:13px;color:#f4d38a}
+#progress-panel button{border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:6px 8px;background:#263b4b;color:#fff;font:600 10px system-ui}
+#progress-panel button:active{background:#42627a}
+@media(max-height:430px){#progress-panel{top:60px;gap:3px;padding:5px}#progress-panel button{padding:4px}}
