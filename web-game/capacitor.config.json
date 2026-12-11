@@ -1,0 +1,6 @@
+{
+  "appId": "tm.ashgabat.openworld",
+  "appName": "Ashgabat Open World",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
