@@ -25,7 +25,7 @@ jobs:
           unityVersion: 6000.0.23f1
           targetPlatform: Android
           androidAppBundle: false
-          buildMethod: AshgabatOpenWorld.Editor.AshgabatProjectTools.BuildAndroidArm64ForCI
+          buildMethod: AshgabatOpenWorld.Editor.PlayerTestSceneGenerator.BuildAndroidArm64ForCI
           allowDirtyBuild: true
 
       - name: Upload APK artifact
