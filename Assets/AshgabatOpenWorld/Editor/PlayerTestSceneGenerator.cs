@@ -47,8 +47,8 @@ namespace AshgabatOpenWorld.Editor
             ramp.transform.rotation = Quaternion.Euler(-14f, 0f, 0f);
 
             for (int i = 0; i < 5; i++)
-                CreateCube("Stair " + (i + 1), new Vector3(7f, 0.15f + i * 0.28f, 1.5f + i * 0.8f),
-                    new Vector3(3f, 0.3f + i * 0.56f, 0.8f), "Test_Road");
+                CreateCube("Stair " + (i + 1), new Vector3(7f, 0.15f + i * 0.125f, 1.5f + i * 0.8f),
+                    new Vector3(3f, 0.3f + i * 0.25f, 0.8f), "Test_Road");
 
             GameObject player = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             player.name = "Player";
@@ -62,6 +62,7 @@ namespace AshgabatOpenWorld.Editor
             camera.farClipPlane = 180f;
             cameraObject.AddComponent<AudioListener>();
 
+            CreateDirectionalLight();
             Canvas canvas = CreateCanvas();
             CreateEventSystem();
             MobileCameraInput cameraInput = CreateCameraArea(canvas.transform);
@@ -161,7 +162,9 @@ namespace AshgabatOpenWorld.Editor
             PlayerMovement movement = root.AddComponent<PlayerMovement>();
             SerializedObject movementData = new SerializedObject(movement);
             movementData.FindProperty("groundCheck").objectReferenceValue = ground.transform;
+            movementData.FindProperty("groundMask").intValue = 1;
             movementData.ApplyModifiedPropertiesWithoutUndo();
+            SetLayerRecursively(root, LayerMask.NameToLayer("Ignore Raycast"));
             PlayerAnimationController animationController = root.AddComponent<PlayerAnimationController>();
             SerializedObject animationData = new SerializedObject(animationController);
             animationData.FindProperty("animator").objectReferenceValue = animator;
@@ -267,6 +270,22 @@ namespace AshgabatOpenWorld.Editor
         private static void CreateEventSystem()
         {
             new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+        }
+
+        private static void CreateDirectionalLight()
+        {
+            GameObject lightObject = new GameObject("Directional Light");
+            Light light = lightObject.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = 1.1f;
+            lightObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+        }
+
+        private static void SetLayerRecursively(GameObject item, int layer)
+        {
+            item.layer = layer;
+            foreach (Transform child in item.transform)
+                SetLayerRecursively(child.gameObject, layer);
         }
 
         private static MobileJoystick CreateJoystick(Transform parent)
