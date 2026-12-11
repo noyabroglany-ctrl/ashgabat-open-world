@@ -1,82 +1,159 @@
 import * as THREE from 'three';
+import { createRoadNetworkLayout } from './RoadNetwork.js';
 
 function prepare(geometry) {
   if (geometry.attributes.uv && !geometry.attributes.uv2) geometry.setAttribute('uv2', geometry.attributes.uv);
   return geometry;
 }
-function addMesh(parent, geometry, material, position, rotation = null) {
-  const item = new THREE.Mesh(prepare(geometry), material);
-  item.position.copy(position);
-  if (rotation) item.rotation.copy(rotation);
-  item.receiveShadow = true;
-  parent.add(item);
-  return item;
-}
-function instances(parent, geometry, material, transforms) {
-  if (!transforms.length) return null;
-  const mesh = new THREE.InstancedMesh(prepare(geometry), material, transforms.length);
-  transforms.forEach((matrix, index) => mesh.setMatrixAt(index, matrix));
-  mesh.instanceMatrix.needsUpdate = true;
-  mesh.computeBoundingSphere();
+function addPlane(parent, width, depth, material, x, z, y = -0.04) {
+  const mesh = new THREE.Mesh(prepare(new THREE.PlaneGeometry(width, depth)), material);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(x, y, z);
+  mesh.receiveShadow = true;
   parent.add(mesh);
   return mesh;
+}
+function addInstances(parent, geometry, material, matrices) {
+  if (!matrices.length) return null;
+  const mesh = new THREE.InstancedMesh(prepare(geometry), material, matrices.length);
+  matrices.forEach((matrix, index) => mesh.setMatrixAt(index, matrix));
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.computeBoundingSphere();
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+function makeMatrix(dummy, x, y, z, sx, sy, sz, rotationY = 0) {
+  dummy.position.set(x, y, z);
+  dummy.rotation.set(0, rotationY, 0);
+  dummy.scale.set(sx, sy, sz);
+  dummy.updateMatrix();
+  return dummy.matrix.clone();
 }
 
 export class RoadManager {
   constructor(scene, materials) {
     this.scene = scene;
     this.materials = materials;
+    this.layout = createRoadNetworkLayout();
     this.build();
   }
+
   build() {
     const { concrete, asphalt, roadPaint, stone, metal, darkGlass } = this.materials;
-    const ground = addMesh(this.scene, new THREE.PlaneGeometry(500, 500), concrete, new THREE.Vector3(0, -0.17, 0), new THREE.Euler(-Math.PI / 2, 0, 0));
-    ground.material = concrete;
-    const dashMatrices = [], crossMatrices = [], curbMatrices = [];
+    const layout = this.layout;
+    addPlane(this.scene, 500, 500, concrete, 0, 0, -0.18);
+
+    // Continuous asphalt corridors intersect as a single connected grid; no tiled gaps.
+    for (const center of layout.centers) {
+      addPlane(this.scene, layout.roadWidth, 500, asphalt, center, 0, -0.075);
+      addPlane(this.scene, 500, layout.roadWidth, asphalt, 0, center, -0.073);
+    }
+
+    // Sidewalk runs stop at junction envelopes; corner pads close the four quadrants.
+    for (const segment of layout.sidewalks) {
+      const length = segment.end - segment.start;
+      if (segment.axis === 'z') {
+        addPlane(this.scene, layout.sidewalkWidth, length, concrete,
+          segment.x, (segment.start + segment.end) / 2, -0.038);
+      } else {
+        addPlane(this.scene, length, layout.sidewalkWidth, concrete,
+          (segment.start + segment.end) / 2, segment.z, -0.036);
+      }
+    }
+    for (const corner of layout.corners) {
+      addPlane(this.scene, layout.sidewalkWidth, layout.sidewalkWidth, concrete,
+        corner.x, corner.z, -0.034);
+    }
+
     const dummy = new THREE.Object3D();
-    for (let p = -200; p <= 200; p += 100) {
-      addMesh(this.scene, new THREE.PlaneGeometry(15, 500), asphalt, new THREE.Vector3(p, -0.08, 0), new THREE.Euler(-Math.PI / 2, 0, 0));
-      addMesh(this.scene, new THREE.PlaneGeometry(500, 15), asphalt, new THREE.Vector3(0, -0.075, p), new THREE.Euler(-Math.PI / 2, 0, 0));
-      for (const side of [-1, 1]) {
-        addMesh(this.scene, new THREE.PlaneGeometry(3.2, 500), concrete, new THREE.Vector3(p + side * 9.1, -0.045, 0), new THREE.Euler(-Math.PI / 2, 0, 0));
-        addMesh(this.scene, new THREE.PlaneGeometry(500, 3.2), concrete, new THREE.Vector3(0, -0.04, p + side * 9.1), new THREE.Euler(-Math.PI / 2, 0, 0));
-        dummy.position.set(p + side * 7.45, 0.02, 0); dummy.scale.set(0.35, 0.28, 500); dummy.updateMatrix(); curbMatrices.push(dummy.matrix.clone());
-        dummy.position.set(0, 0.02, p + side * 7.45); dummy.scale.set(500, 0.28, 0.35); dummy.updateMatrix(); curbMatrices.push(dummy.matrix.clone());
-      }
-      for (let z = -240; z <= 240; z += 12) {
-        dummy.position.set(p, 0.015, z); dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); dashMatrices.push(dummy.matrix.clone());
-        dummy.position.set(z, 0.018, p); dummy.rotation.y = Math.PI / 2; dummy.updateMatrix(); dashMatrices.push(dummy.matrix.clone());
-      }
-      for (let q = -200; q <= 200; q += 100) {
-        for (let n = -5; n <= 5; n++) {
-          dummy.position.set(p + n * 0.92, 0.035, q + 10.5); dummy.rotation.y = 0; dummy.updateMatrix(); crossMatrices.push(dummy.matrix.clone());
-          dummy.position.set(q + 10.5, 0.035, p + n * 0.92); dummy.rotation.y = Math.PI / 2; dummy.updateMatrix(); crossMatrices.push(dummy.matrix.clone());
+    const curbMatrices = [];
+    const dashMatrices = [];
+    const crosswalkMatrices = [];
+    const stopMatrices = [];
+
+    // Outer and carriageway-facing curb edges on straight sidewalk sections.
+    for (const segment of layout.sidewalks) {
+      const length = segment.end - segment.start;
+      if (segment.axis === 'z') {
+        for (const edge of [-1, 1]) {
+          const x = segment.x + edge * layout.sidewalkWidth / 2;
+          curbMatrices.push(makeMatrix(dummy, x, 0.015, (segment.start + segment.end) / 2,
+            0.22, 0.22, length));
+        }
+      } else {
+        for (const edge of [-1, 1]) {
+          const z = segment.z + edge * layout.sidewalkWidth / 2;
+          curbMatrices.push(makeMatrix(dummy, (segment.start + segment.end) / 2, 0.015, z,
+            length, 0.22, 0.22));
         }
       }
     }
-    instances(this.scene, new THREE.BoxGeometry(0.18, 0.025, 4.5), roadPaint, dashMatrices);
-    instances(this.scene, new THREE.BoxGeometry(0.72, 0.035, 5.2), roadPaint, crossMatrices);
-    instances(this.scene, new THREE.BoxGeometry(1, 1, 1), stone, curbMatrices);
+    addInstances(this.scene, new THREE.BoxGeometry(1, 1, 1), stone, curbMatrices);
 
-    // Bus shelters are deliberately set back from the carriageway.
+    // Broken white lane dividers terminate before each intersection.
+    for (const dash of layout.centerDashes) {
+      if (dash.axis === 'z') {
+        dashMatrices.push(makeMatrix(dummy, dash.center, 0.012, dash.along, 0.13, 0.018, 4.8));
+      } else {
+        dashMatrices.push(makeMatrix(dummy, dash.along, 0.012, dash.center, 4.8, 0.018, 0.13));
+      }
+    }
+    addInstances(this.scene, new THREE.BoxGeometry(1, 1, 1), roadPaint, dashMatrices);
+
+    // Zebra crossings and stop bars are aligned with the four approaches of each junction.
+    for (const crossing of layout.crosswalks) {
+      for (let stripe = -6; stripe <= 6; stripe++) {
+        if (crossing.axis === 'x') {
+          crosswalkMatrices.push(makeMatrix(dummy,
+            crossing.center + stripe * 1.05, 0.025,
+            crossing.crossing + crossing.offset, 0.66, 0.035, 1.8));
+        } else {
+          crosswalkMatrices.push(makeMatrix(dummy,
+            crossing.crossing + crossing.offset, 0.025,
+            crossing.center + stripe * 1.05, 1.8, 0.035, 0.66));
+        }
+      }
+    }
+    for (const line of layout.stopLines) {
+      if (line.axis === 'x') {
+        stopMatrices.push(makeMatrix(dummy, line.center, 0.022,
+          line.crossing + line.offset, 12.5, 0.025, 0.22));
+      } else {
+        stopMatrices.push(makeMatrix(dummy, line.crossing + line.offset, 0.022,
+          line.center, 0.22, 0.025, 12.5));
+      }
+    }
+    addInstances(this.scene, new THREE.BoxGeometry(1, 1, 1), roadPaint, crosswalkMatrices);
+    addInstances(this.scene, new THREE.BoxGeometry(1, 1, 1), roadPaint, stopMatrices);
+
+    // Shelters remain outside the carriageway and preserve the existing city layout.
     for (const [x, z, rotation] of [[-188, -24, 0], [112, 176, Math.PI / 2], [188, -124, 0]]) {
       const shelter = new THREE.Group();
-      shelter.position.set(x, 0, z); shelter.rotation.y = rotation; this.scene.add(shelter);
-      addMesh(shelter, new THREE.BoxGeometry(5.2, 0.16, 1.7), metal, new THREE.Vector3(0, 3.05, 0));
+      shelter.position.set(x, 0, z);
+      shelter.rotation.y = rotation;
+      this.scene.add(shelter);
+      const roof = new THREE.Mesh(prepare(new THREE.BoxGeometry(5.2, 0.16, 1.7)), metal);
+      roof.position.set(0, 3.05, 0);
+      shelter.add(roof);
       for (const sx of [-2.35, 2.35]) {
-        addMesh(shelter, new THREE.BoxGeometry(0.12, 3, 0.12), metal, new THREE.Vector3(sx, 1.5, 0));
-        addMesh(shelter, new THREE.BoxGeometry(0.12, 2.2, 0.06), darkGlass, new THREE.Vector3(sx, 1.8, -0.72));
+        const post = new THREE.Mesh(prepare(new THREE.BoxGeometry(0.12, 3, 0.12)), metal);
+        post.position.set(sx, 1.5, 0);
+        shelter.add(post);
+        const glass = new THREE.Mesh(prepare(new THREE.BoxGeometry(0.12, 2.2, 0.06)), darkGlass);
+        glass.position.set(sx, 1.8, -0.72);
+        shelter.add(glass);
       }
-      addMesh(shelter, new THREE.BoxGeometry(4.4, 0.12, 0.65), stone, new THREE.Vector3(0, 0.72, 0.45));
+      const bench = new THREE.Mesh(prepare(new THREE.BoxGeometry(4.4, 0.12, 0.65)), stone);
+      bench.position.set(0, 0.72, 0.45);
+      shelter.add(bench);
     }
 
-    // Traffic signal poles and sign panels at selected intersections; no traffic logic is added.
-    const poles = [], signs = [];
+    // Signal posts are decorative only; existing traffic signal logic remains authoritative.
+    const poleMatrices = [];
     for (const [x, z] of [[-200, -200], [-100, 100], [100, -100], [200, 200]]) {
-      dummy.position.set(x + 10.8, 2.5, z + 10.8); dummy.scale.set(0.13, 5, 0.13); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); poles.push(dummy.matrix.clone());
-      dummy.position.set(x + 10.8, 4.5, z + 10.8); dummy.scale.set(0.7, 0.9, 0.12); dummy.updateMatrix(); signs.push(dummy.matrix.clone());
+      poleMatrices.push(makeMatrix(dummy, x + 10.8, 2.5, z + 10.8, 0.13, 5, 0.13));
     }
-    instances(this.scene, new THREE.BoxGeometry(1, 1, 1), metal, poles);
-    instances(this.scene, new THREE.BoxGeometry(1, 1, 1), darkGlass, signs);
+    addInstances(this.scene, new THREE.BoxGeometry(1, 1, 1), metal, poleMatrices);
   }
 }
