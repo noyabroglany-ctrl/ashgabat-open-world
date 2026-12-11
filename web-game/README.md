@@ -36,4 +36,4 @@ The Android workflow generates the rigged player GLB from Ara 3D Gen CLI 0.9.0 b
 - Landscape manifest patch: `scripts/set-android-landscape.mjs`
 - License notes: `ASSET_LICENSES.md`
 
-If the GLB is unavailable during local development, the original capsule-style placeholder is displayed. The new APK must be built by GitHub Actions, then installed and tested on a physical Android device. The workflow runs `npm test`, generates and validates the GLB including idle, patches the generated Android activity for landscape mode, and then packages the APK.
+If the GLB is unavailable during local development, the original capsule-style placeholder is displayed. The new APK must be built by GitHub Actions, then installed and tested on a physical Android device. The workflow runs `npm test`, generates and validates the GLB including idle, patches the generated Android activity tag for landscape mode, and then packages the APK.
