@@ -43,8 +43,8 @@ export function generateInterior({id,type,name,center,materials,quality='medium'
  const doorPivot=new THREE.Group();doorPivot.position.set(-1.05,0,depth/2-.08);root.add(doorPivot);
  block(doorPivot,materials.wood,.55,1.12,0,1.1,2.24,.12,'entrance-door');
  block(root,materials.glass,0,2.05,-depth/2+.14,3.2,1.65,.05,'window');
- const items=[],furnitureColliders=[];
- if(type==='apartment')addApartmentPartitions(root,materials,furnitureColliders);
+ const items=[],furnitureColliders=[];let internalDoors=[];
+ if(type==='apartment')internalDoors=addApartmentPartitions(root,materials,furnitureColliders,items,center);
  for(const [kind,x,z,action] of (layouts[type]??layouts.shop)){
   const obj=createFurniture(kind,materials);obj.position.set(x,0,z);root.add(obj);
   obj.updateMatrixWorld(true);
