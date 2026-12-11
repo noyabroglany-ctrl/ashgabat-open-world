@@ -12,12 +12,22 @@ const layouts={
  mall:[['shelf',-4.8,-1,'product'],['shelf',4.8,-1,'product'],['shelf',-4.8,2,'product'],['reception',0,3,'checkout'],['sofa',0,-3],['chair',-1,-3,'sit']],
  hotel:[['reception',0,3,'checkout'],['sofa',-3.5,1],['bed',3.5,-2.5],['wardrobe',5,1],['table',-2,-2],['chair',-2,-1,'sit'],['elevator',-5,-3,'elevator']]
 };
-function addApartmentPartitions(root,materials,colliders){
- const t=.16,h=2.8;
- for(const [x,z,w,d] of [[-4.05,0,5.9,t],[4.05,0,5.9,t],[1.5,-3.05,t,5.7],[1.5,3.05,t,5.7]]){
-  block(root,materials.wall,x,h/2,z,w,h,d,'apartment-partition');
-  colliders.push({x,z,halfWidth:w/2,halfDepth:d/2});
- }
+function addApartmentPartitions(root,materials,colliders,items,center){
+ const t=.16,h=2.8,doors=[];
+ const wall=(x,z,w,d)=>{block(root,materials.wall,x,h/2,z,w,h,d,'apartment-partition');colliders.push({x:center.x+x,z:center.z+z,halfWidth:w/2,halfDepth:d/2});};
+ wall(-4.05,0,5.9,t);wall(4.05,0,5.9,t);
+ wall(1.5,-4.8,t,2.2);wall(1.5,-1.3,t,2.2);
+ wall(1.5,1.3,t,2.2);wall(1.5,4.8,t,2.2);
+ const addDoor=(x,z,vertical,label,ix,iz)=>{
+  const pivot=new THREE.Group();pivot.position.set(x,0,z);root.add(pivot);
+  const panel=block(pivot,materials.wood,vertical?0:.9,1.1,vertical?.75:0,vertical?.1:1.8,2.2,vertical?1.5:.1,'apartment-room-door');
+  const door={pivot,panel,open:false};doors.push(door);
+  items.push({action:'internalDoor',doorIndex:doors.length-1,label,position:{x:center.x+ix,z:center.z+iz},range:2.1});
+ };
+ addDoor(-.9,0,false,'LIVING — GAPY',0,1.0);
+ addDoor(1.5,-3.8,true,'ÝATYLÝAN OTAG — GAPY',2.4,-3.05);
+ addDoor(1.5,2.3,true,'HAMMAM — GAPY',2.4,3.05);
+ return doors;
 }
 export function generateInterior({id,type,name,center,materials,quality='medium',floorIndex=0}){
  const root=new THREE.Group();root.name='interior-'+id+'-floor-'+floorIndex;root.position.set(center.x,floorIndex*ROOM.height,center.z);
@@ -47,5 +57,5 @@ export function generateInterior({id,type,name,center,materials,quality='medium'
   }
  }
  const lighting=new InteriorLighting(root,quality),npcs=createInteriorNPCs(root,type,materials);
- return {root,id,type,name,center,width,depth,height,doorPivot,items,furnitureColliders,lighting,npcs,spawn:{x:center.x-1.05,y:floorIndex*height,z:center.z+3.7},floorIndex};
+ return {root,id,type,name,center,width,depth,height,doorPivot,internalDoors,items,furnitureColliders,lighting,npcs,spawn:{x:center.x-1.05,y:floorIndex*height,z:center.z+3.7},floorIndex};
 }

@@ -71,7 +71,7 @@ export class InteriorManager{
    if(this.active.floorIndex!==0||!this.active.doorOpen)return 'Ilki giriş gapysyny açyň.';
    return this.exit(player,controller,camera);
   }
-  if(item.action==='door'){this.active.doorOpen=!this.active.doorOpen;this.active.doorPivot.rotation.y=this.active.doorOpen?-1.15:0;return this.active.doorOpen?'Giriş gapysy açyldy.':'Giriş gapysy ýapyldy.';}
+  if(item.action==='door'){this.active.doorOpen=!this.active.doorOpen;this.active.doorPivot.rotation.y=this.active.doorOpen?-1.15:0;return this.active.doorOpen?'Giriş gapysy açyldy.':'Giriş gapysy ýapyldy.';}\n  if(item.action==='internalDoor'){const door=this.active.internalDoors?.[item.doorIndex];if(!door)return false;door.open=!door.open;door.pivot.rotation.y=door.open?-1.15:0;return door.open?'Otagyň gapysy açyldy.':'Otagyň gapysy ýapyldy.';}
   if(item.action==='product'){this.showShopPanel();return 'Dükan önümleri açyldy.';}
   if(item.action==='checkout'){this.showCheckoutPanel();return 'Kassa açyldy.';}
   if(item.action==='menu'){this.showPanel('Restoran menýusy','Çorba · 25 TMT\nPalaw · 45 TMT\nÇaý · 8 TMT\nBu diňe oýun içindäki demonstrasion menýu.');return 'Restoran menýusy açyldy.';}
@@ -128,5 +128,5 @@ export class InteriorManager{
  update(dt){if(!this.active)return;this.elapsed+=dt;updateInteriorNPCs(this.active.npcs,this.elapsed);}
  setDaylight(value){this.daylight=value;if(this.active)this.active.floorRooms.forEach(room=>room.lighting.setDaylight(value));}
  setQuality(level){this.quality=level;this.factory.setQuality(level);if(this.active)this.active.floorRooms.forEach(room=>room.lighting.setQuality(level));}
- dispose(){if(this.active)this.active.floorRooms.forEach(room=>this.loader.dispose(room.root));this.hidePanel();this.factory.dispose();this.portalMaterial.dispose();for(const b of this.buildings){b.marker.traverse(o=>{if(o.geometry)o.geometry.dispose();});b.marker.removeFromParent();}}
+ dispose(){if(this.active)this.active.floorRooms.forEach(room=>this.loader.dispose(room.root));this.hidePanel();this.factory.dispose();this.portalMaterial.dispose();for(const b of this.buildings){b.marker?.traverse?.(o=>{if(o.geometry)o.geometry.dispose();});b.marker?.removeFromParent?.();}}
 }
