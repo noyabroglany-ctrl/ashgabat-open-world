@@ -22,7 +22,7 @@ function makeTexture(kind, channel, size = 128) {
           const shade = Math.max(-1, Math.min(1, vein * 0.22 + n * 0.035));
           r = 239 + shade * 18; g = 236 + shade * 17; b = 226 + shade * 16;
         } else if (kind === 'asphalt') {
-          value = 49 + n * 12; r = value; g = value + 3; b = value + 5;
+          value = 68 + n * 12; r = value; g = value + 3; b = value + 6;
         } else if (kind === 'concrete' || kind === 'stone') {
           value = 190 + n * 13; r = value; g = value - 3; b = value - 9;
         } else if (kind === 'tile') {
@@ -76,6 +76,8 @@ export function createBuildingMaterials() {
   const concrete = pbr('concrete', 0xffffff, 0.9);
   const stone = pbr('stone', 0xffffff, 0.82);
   const asphalt = pbr('asphalt', 0xffffff, 0.96);
+  asphalt.emissive = new THREE.Color(0x111923);
+  asphalt.emissiveIntensity = 0.16;
   for (const texture of [asphalt.map, asphalt.normalMap, asphalt.roughnessMap, asphalt.aoMap]) {
     if (texture) texture.repeat.set(2, 60);
   }

@@ -32,7 +32,8 @@ export class VegetationManager {
     for(let p=-200;p<=200;p+=100)for(let q=-220;q<=220;q+=40)for(const side of [-1,1]){
       const x=p+side*12,z=q,lx=x+side*2.3;
       poles.push(matrix(dummy,lx,2.9,z,.16,5.8,.16));arms.push(matrix(dummy,lx,5.75,z,.85,.16,.25));bulbs.push(matrix(dummy,lx,5.55,z,.22,.22,.22));
-      if(this.lamps.length%20===0){const light=new THREE.PointLight(0xffdca0,0,18,2);light.position.set(lx,5.55,z);this.scene.add(light);this.lamps.push({light});}else this.lamps.push({light:null});
+      // About one in six lamps gets a real point light: enough coverage without hundreds of mobile lights.
+      if(this.lamps.length%6===0){const light=new THREE.PointLight(0xffdca0,0,25,2);light.position.set(lx,5.55,z);this.scene.add(light);this.lamps.push({light});}else this.lamps.push({light:null});
     }
     addInstances(this.scene,new THREE.BoxGeometry(1,1,1),this.materials.lamp,poles,poles.length);
     addInstances(this.scene,new THREE.BoxGeometry(1,1,1),this.materials.metal,arms,arms.length);
