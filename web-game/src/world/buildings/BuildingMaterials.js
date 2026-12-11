@@ -76,6 +76,9 @@ export function createBuildingMaterials() {
   const concrete = pbr('concrete', 0xffffff, 0.9);
   const stone = pbr('stone', 0xffffff, 0.82);
   const asphalt = pbr('asphalt', 0xffffff, 0.96);
+  for (const texture of [asphalt.map, asphalt.normalMap, asphalt.roughnessMap, asphalt.aoMap]) {
+    if (texture) texture.repeat.set(2, 60);
+  }
   const ceramic = pbr('tile', 0xffffff, 0.48);
   const glass = new THREE.MeshPhysicalMaterial({
     color: 0x8aa9b7, roughness: 0.2, metalness: 0.12,
