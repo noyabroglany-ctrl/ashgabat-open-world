@@ -1,22 +1,28 @@
 # TODO
 
-## Active — Three.js mobile prototype
+## Stage 3 — Three.js district
 
-- [x] Create separate `web-game-threejs` branch and preserve Unity source.
-- [x] Add Three.js/Vite procedural city prototype.
-- [x] Add mobile joystick, camera drag, jump/run and collectible objective.
-- [x] Add Capacitor Android wrapper configuration.
-- [x] Add GitHub Actions Android debug APK workflow.
-- [ ] Verify npm dependency installation and Vite production build.
-- [ ] Verify Capacitor Android project generation and Gradle APK build.
-- [ ] Confirm APK artifact download and installation on Android.
-- [ ] Improve city layout and add original Ashgabat-inspired landmarks.
-- [ ] Add vehicle prototype and basic traffic.
-- [ ] Add pedestrian NPC prototype.
-- [ ] Add mission/save system and mobile performance tiers.
+- [x] Preserve the Unity source and continue on the separate `web-game-threejs` branch.
+- [x] Add a 500 × 500 Ashgabat-inspired procedural district.
+- [x] Add road grid, asphalt, sidewalks, lane markings and crosswalks.
+- [x] Add varied marble-style residential, private-house, retail, cafe, mall and civic building shells.
+- [x] Add a park with paths, fountain, trees, benches and flowers.
+- [x] Add modular DistrictManager, BuildingManager, RoadManager, EnvironmentManager and DayNightController.
+- [x] Add day/night lighting, automatic street-lamp glow, time presets and time-speed control.
+- [x] Add building collision checks and camera obstruction raycast.
+- [x] Add mobile-oriented instancing, pixel-ratio cap and distance-based facade/roof detail visibility.
+- [ ] Confirm the latest Stage 3 GitHub Actions web build and Android APK build.
+- [ ] Install and test on Android; verify movement, collisions, camera obstruction, touch controls and performance.
+- [ ] Improve detailed landmarks and add actual asset models/textures where available.
+- [ ] Validate doors/building entry before implementing interiors.
+
+## Explicitly out of Stage 3 scope
+
+- [ ] Vehicle and traffic prototypes.
+- [ ] Pedestrian NPCs.
+- [ ] Mission/save systems.
 
 ## Legacy Unity implementation — preserved, not active
 
-- [x] Unity 6 project structure, URP package and Stage 1 foundation.
-- [x] Player/camera/mobile control source and Editor generator.
-- [ ] Unity Editor generation, compilation, Play Mode and device verification (only if Unity route is resumed).
+- [x] Unity 6 project structure, URP package and Stage 1/2 source.
+- [ ] Unity Editor scene/prefab generation, compilation, Play Mode and device verification (only if Unity route is resumed).

@@ -1,12 +1,25 @@
 # Changelog
 
+## 2026-12-11 — Stage 3 Ashgabat-inspired district
+
+- Added `web-game/src/world/CityWorld.js` with modular district, road, building, environment and day/night managers.
+- Expanded the playable area from the original small test pad to a 500 × 500 procedural district.
+- Added a 5-by-5 road grid, sidewalks, lane markings and crosswalks; road markings use instancing to reduce draw calls.
+- Added varied procedural marble-style residential, private-house, shop, cafe, mall and civic building shells with window facades, roofs, entrances and selected columns.
+- Added a park, fountain, paths, trees, benches, flowers and street lamps.
+- Added day/night progression, time presets/speed controls, sun/hemisphere lighting, sky/fog changes and automatic street-lamp glow.
+- Preserved the third-person player and mobile controls; added building collision checks and camera obstruction handling.
+- Added Android-oriented instancing, limited point lights, capped pixel ratio and distance-based facade/roof detail visibility.
+- Source commit: `059e39d87dca7830fb038b850dd20c269f220a55`.
+- Latest Android workflow run #8 is pending at the time of this update. No device test or FPS claim is made.
+- Unity Editor-specific Scene/Prefab/URP deliverables were not created because the active implementation is Three.js; legacy Unity files were not modified.
+
 ## 2026-12-11 — Three.js mobile prototype
 
 - Started the Unity-free active implementation in `web-game/` on branch `web-game-threejs`.
 - Added Three.js/Vite client with a procedural Ashgabat-inspired test district, player placeholder, mobile joystick, camera drag, jump/run and collectible objective.
 - Added Capacitor Android configuration and GitHub Actions workflow for an unsigned debug APK.
-- First CI attempt exposed a missing npm lockfile cache-path issue; removed that cache configuration. Corrected workflow is under validation.
-- No APK or physical-device test is confirmed yet.
+- Corrected the initial missing npm lockfile cache-path issue in the Android workflow.
 
 ## 2026-12-11 — Legacy Unity Stage 2 source
 
