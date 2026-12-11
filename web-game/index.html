@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#101923" />
+    <meta name="description" content="Ashgabat Open World — mobile 3D city exploration prototype." />
+    <title>Ashgabat Open World</title>
+  </head>
+  <body>
+    <div id="game-root">
+      <div id="loading">Aşgabat taýýarlanýar...</div>
+      <div id="hud">
+        <div class="brand"><span class="brand-dot"></span><span>AŞGABAT</span><small>OPEN WORLD · PROTOTYPE</small></div>
+        <div class="objective"><span class="objective-label">WEZIPE</span><strong id="objective-text">Şäheri öwren: 5 nyşany tap</strong><span id="collect-count">0 / 5</span></div>
+        <div id="message" aria-live="polite">Hereket etmek üçin çep tarapdaky dolandyryşy ulanyň.</div>
+      </div>
+      <div id="joystick-zone"><div id="joystick-base"><div id="joystick-stick"></div></div></div>
+      <div id="look-hint">Kamerany öwürmek üçin süýşüriň</div>
+      <div id="actions">
+        <button id="jump-button" aria-label="Bök">BÖK</button>
+        <button id="run-button" aria-label="Ylgamak">YLGА</button>
+      </div>
+      <div id="crosshair"></div>
+      <div id="complete" hidden><div class="complete-card"><span>WEZIPE TAMAMLANDY</span><strong>Aşgabat açyk dünýäsi</strong><p>Ilkinji synag tapgyry tamamlandy.</p><button id="continue-button">DOWAM ET</button></div></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
