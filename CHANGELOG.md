@@ -1,11 +1,12 @@
 # Changelog
 
-## 2026-12-11 — Phase 1 scaffold
+## 2026-12-11 — Stage 2 source implementation
 
-- Added Unity 6.0 project baseline and URP package dependency.
-- Added core runtime bootstrap component.
-- Added Editor tools for URP setup, placeholder scene generation, and Android ARM64 APK builds.
-- Added GitHub Actions workflow for Android APK artifacts.
-- Added architecture, Android build, status, and TODO documentation.
+- Added CharacterController player movement with walk/run/jump/gravity and ground checks.
+- Added Animator parameter bridge and Editor-generated placeholder animation states/clips.
+- Added third-person camera with mobile touch-look, smoothing and wall avoidance.
+- Added mobile joystick, run/jump/action controls, FPS/state HUD and pause/resume UI.
+- Added Editor generator for the Player prefab and Player_Test scene.
+- Added Stage 2 documentation and changed CI to call the Stage 2 Android build entry point.
 
-Unity compilation and APK build have not yet been verified.
+Unity Editor generation, compilation, Play Mode, Android build and physical-device tests remain pending.
