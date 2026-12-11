@@ -20,6 +20,18 @@
   <canvas id="mini-map" width="160" height="160" aria-label="Şäheriň kiçi kartasy"></canvas>
   <button id="interaction-button" hidden>HEREKET</button>
  </div>
+
+ <section id="shop-panel" hidden aria-label="Şäher dükany">
+  <div class="shop-card">
+   <header><div><span class="shop-kicker">AŞGABAT · HYZMAT NOKADY</span><h2>Şäher dükany</h2><strong id="shop-balance">BALANS: 250 TMT</strong></div><button id="shop-close" aria-label="Dükany ýap">ÝAP</button></header>
+   <div class="shop-products">
+    <article><div><strong>Welosiped</strong><p>Şäherde şahsy ulag hökmünde saklanýar.</p><small data-shop-count="bike">Sany: 0</small></div><button data-shop-item="bike">Welosiped · 180 TMT</button></article>
+    <article><div><strong>Şäher kartasy</strong><p>Şäheri öwrenmek üçin kolleksiýa kartasy.</p><small data-shop-count="cityMap">Sany: 0</small></div><button data-shop-item="cityMap">Şäher kartasy · 25 TMT</button></article>
+    <article><div><strong>Suw</strong><p>Ýol üçin suw — sumkada saklanýar.</p><small data-shop-count="water">Sany: 0</small></div><button data-shop-item="water">Suw · 5 TMT</button></article>
+    <article><div><strong>Naharlanmaly toplum</strong><p>Ýol üçin iýmit — sumkada saklanýar.</p><small data-shop-count="meal">Sany: 0</small></div><button data-shop-item="meal">Naharlanmaly toplum · 15 TMT</button></article>
+   </div>
+  </div>
+ </section>
  <div id="diagnostics-panel" hidden><strong>ÖNDÜRIJILIK HASABATY</strong><pre id="diagnostics-output"></pre><button id="diagnostics-copy">RAPORTY GÖÇÜR</button><button id="diagnostics-close">ÝAP</button></div>
  <div id="joystick-zone"><div id="joystick-base"><div id="joystick-stick"></div></div></div>
  <div id="look-hint">Kamerany öwürmek üçin süýşüriň</div>

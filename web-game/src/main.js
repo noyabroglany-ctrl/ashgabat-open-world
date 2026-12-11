@@ -19,6 +19,7 @@ import { VehicleHUD } from './ui/VehicleHUD.js';
 import { InteriorManager } from './interiors/InteriorManager.js';
 import { MissionEngine } from './progression/MissionEngine.js';
 import { EconomySystem } from './progression/EconomySystem.js';
+import { ShopSystem } from './progression/ShopSystem.js';
 import { SaveSystem } from './progression/SaveSystem.js';
 import { NavigationSystem } from './progression/NavigationSystem.js';
 const root=document.querySelector('#game-root'),loading=document.querySelector('#loading'),countLabel=document.querySelector('#collect-count'),message=document.querySelector('#message'),complete=document.querySelector('#complete');
@@ -56,7 +57,16 @@ const benches=[];for(const [x,z] of [[39,39],[61,39],[39,61],[61,61]]){const g=n
 const doorPivot=new THREE.Group();doorPivot.position.set(-32.5,0,33.5);scene.add(doorPivot);const doorFrame=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.6,.18),new THREE.MeshStandardMaterial({color:0xd5c2a0,roughness:.7}));doorFrame.position.set(-33.1,1.3,33.5);scene.add(doorFrame);const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.35,.12),new THREE.MeshStandardMaterial({color:0x76583e,roughness:.7}));door.position.set(.62,1.2,0);doorPivot.add(door);
 let doorOpen=false,isSitting=false,activeVehicle=null,busPassenger=null,found=0,collectedMarkers=[],yaw=0,pitch=.24,running=false;
 const input={x:0,y:0},clock=new THREE.Clock(),target=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),raycaster=new THREE.Raycaster(),collidableMeshes=[];
-const economy=new EconomySystem(250),saveSystem=new SaveSystem();
+const economy=new EconomySystem(250),shop=new ShopSystem(),saveSystem=new SaveSystem();
+const shopPanel=document.querySelector('#shop-panel');
+function updateShopPanel(){
+ document.querySelector('#shop-balance').textContent='BALANS: '+economy.balance+' TMT';
+ for(const item of ['bike','cityMap','water','meal']){
+  const count=shop.inventory[item]??0,button=document.querySelector('[data-shop-item="'+item+'"]'),label=document.querySelector('[data-shop-count="'+item+'"]');
+  if(label)label.textContent='Sany: '+count;
+  if(button){const product=shop.getItem(item);button.disabled=!shop.canPurchase(item,economy.balance);button.textContent=product.name+' · '+product.price+' TMT';}
+ }
+}
 const missions=new MissionEngine([
  {id:'collect-markers',title:'5 sany nyşany ýygna',reward:250,objectives:[{id:'markers',type:'collect',target:5}]},
  {id:'meet-resident',title:'Bir ýaşaýjy bilen gepleş',reward:150,objectives:[{id:'conversation',type:'talk',target:1}]},
@@ -77,7 +87,9 @@ function updateProgressHUD(){
  }
  const nav=navigation.read(player.position);
  document.querySelector('#nav-label').textContent=nav?'UGUR: '+nav.waypoint.name+' · '+Math.round(nav.distance)+' m · '+Math.round((nav.heading*180/Math.PI+360)%360)+'°':'UGUR: —';
- document.querySelector('#buy-bike-button').disabled=ownedItems.includes('bike');
+ document.querySelector('#buy-bike-button').disabled=false;
+ document.querySelector('#buy-bike-button').textContent='DÜKAN';
+ updateShopPanel();
 }
 function applyMissionProgress(type,amount=1){
  const before=missions.claimedRewards();
@@ -87,15 +99,16 @@ function applyMissionProgress(type,amount=1){
  updateProgressHUD();
 }
 function captureSave(){
- return {player:{x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y},found,collectedMarkers:[...collectedMarkers],economy:economy.serialize(),missions:missions.serialize(),ownedItems:[...ownedItems],savedAt:Date.now()};
+ return {player:{x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y},found,collectedMarkers:[...collectedMarkers],economy:economy.serialize(),shop:shop.serialize(),missions:missions.serialize(),ownedItems:[...ownedItems],savedAt:Date.now()};
 }
 function restoreSave(){
  const data=saveSystem.load();
- if(!data||!data.player||!Number.isFinite(data.player.x)||!Number.isFinite(data.player.z)||!Number.isInteger(data.found)||data.found<0||data.found>5||!economy.restore(data.economy)||!missions.restore(data.missions))return false;
+ if(!data||!data.player||!Number.isFinite(data.player.x)||!Number.isFinite(data.player.z)||!Number.isInteger(data.found)||data.found<0||data.found>5||!economy.restore(data.economy)||!missions.restore(data.missions)||!shop.restore(data.shop??{bike:Array.isArray(data.ownedItems)&&data.ownedItems.includes('bike')?1:0}))return false;
  player.position.set(THREE.MathUtils.clamp(data.player.x,-244,244),Number.isFinite(data.player.y)?data.player.y:0,THREE.MathUtils.clamp(data.player.z,-244,244));
  player.rotation.y=Number.isFinite(data.player.yaw)?data.player.yaw:0;
  collectedMarkers=Array.isArray(data.collectedMarkers)?[...new Set(data.collectedMarkers.filter(index=>Number.isInteger(index)&&index>=0&&index<markers.length))]:Array.from({length:data.found},(_,index)=>index);
  found=collectedMarkers.length;ownedItems=Array.isArray(data.ownedItems)?data.ownedItems.filter(x=>typeof x==='string'):[];
+ if(shop.inventory.bike>0&&!ownedItems.includes('bike'))ownedItems.push('bike');
  markers.forEach((marker,index)=>marker.visible=!collectedMarkers.includes(index));
  countLabel.textContent=found+' / 5';
  updateProgressHUD();
@@ -106,9 +119,16 @@ restoreSave();
 const firstUncollected=markers.findIndex(marker=>marker.visible);if(firstUncollected>=0)navigation.setWaypoint('marker-'+firstUncollected);else navigation.clear();
 document.querySelector('#save-button').addEventListener('click',()=>{message.textContent=saveSystem.save(captureSave())?'Oýun ýatda saklandy.':'Ýatda saklamak başartmady.';});
 document.querySelector('#load-button').addEventListener('click',()=>{message.textContent=restoreSave()?'Ýatda saklanan oýun ýüklendi.':'Saklanan oýun tapylmady ýa-da nädogry.';});
-document.querySelector('#buy-bike-button').addEventListener('click',()=>{
- if(economy.buy('bike',180)){ownedItems.push('bike');applyMissionProgress('purchase');message.textContent='Welosiped satyn alyndy. Ulag kolleksiýaňyzda saklandy.';}
- else message.textContent='Satyn almak üçin 180 TMT gerek ýa-da ol eýýäm satyn alyndy.';
+document.querySelector('#buy-bike-button').addEventListener('click',()=>{shopPanel.hidden=false;updateShopPanel();});
+document.querySelector('#shop-close').addEventListener('click',()=>{shopPanel.hidden=true;});
+shopPanel.addEventListener('click',(event)=>{
+ const button=event.target.closest('[data-shop-item]');
+ if(!button)return;
+ const receipt=shop.purchase(button.dataset.shopItem,economy);
+ if(!receipt){message.textContent='Bu harydy satyn almak üçin pul ýeterlik däl ýa-da ol eýýäm bar.';updateShopPanel();return;}
+ if(receipt.id==='bike'&&!ownedItems.includes('bike'))ownedItems.push('bike');
+ applyMissionProgress('purchase');
+ message.textContent=receipt.name+' satyn alyndy. Balans: '+receipt.balance+' TMT.';
  updateProgressHUD();
 });
 
@@ -123,7 +143,7 @@ function addInteraction(position,label,range,activate){interactions.register({po
 function updateInteractions(){interactions.clear();if(interiorManager?.active){const item=interiorManager.getInteriorInteraction(player.position);if(item)addInteraction(item.position,item.label,item.range,()=>{const result=interiorManager.activate(item,player,playerController,{exteriorDistrict:district,setYaw:v=>yaw=v,setPitch:v=>pitch=v});if(item.action==='sit')isSitting=true;if(item.action==='exit')isSitting=false;return result;});}else if(!activeVehicle&&!busPassenger){const buildingAction=interiorManager?.getExteriorInteraction(player.position);if(buildingAction)addInteraction(buildingAction.position,buildingAction.label,buildingAction.range,()=>{isSitting=false;const result=buildingAction.activate(player,playerController,{yaw:()=>yaw,setYaw:v=>yaw=v,setPitch:v=>pitch=v});if(result)applyMissionProgress('visit');return result;});const vehicle=traffic.nearest(player.position,5.8);if(vehicle)addInteraction(vehicle.root.position,vehicle.type==='bus'?'AWTOBUSA MÜN':'ULAGA MÜN',5.8,()=>{if(vehicle.type==='bus'){busPassenger=vehicle;player.visible=false;vehicleHUD.setPassenger(true);applyMissionProgress('bus');message.textContent='Awtobusda ýolagçy hökmünde şäheri synlaň.';return 'Awtobusa mündüňiz.';}activeVehicle=traffic.enter(vehicle);player.visible=false;vehicleHUD.setDriving(true,vehicle.type==='taxi'?'TAKSI':'ULAG');message.textContent='Ulag dolandyryşy işjeň.';return 'Ulagyň içine mündüňiz.';});
  const npc=npcs.getNearest(player.position,3.4);if(npc)addInteraction(npc.root.position,'GEPLENIŞ',3.4,()=>{const result=npc.talk();applyMissionProgress('talk');return result;});
  const bench=benches.find(b=>Math.hypot(b.position.x-player.position.x,b.position.z-player.position.z)<2.8);if(bench)addInteraction(bench.position,bench.label,2.8,()=>{isSitting=!isSitting;player.position.set(bench.position.x+1.8,0,bench.position.z);player.rotation.y=Math.PI/2;message.textContent=isSitting?'Oturgyçda dynç alýarsyňyz.':'Hereket edip bilersiňiz.';return isSitting?'Oturgyçda oturdyňyz.':'Ýerinden turduňyz.';});
- if(Math.hypot(-32.5-player.position.x,33.5-player.position.z)<3.2)addInteraction({x:-32.5,z:33.5},'DÜKANYŇ GAPYSY',3.2,()=>{doorOpen=!doorOpen;doorPivot.rotation.y=doorOpen?-.95:0;return doorOpen?'Dükanyň gapysy açyldy.':'Dükanyň gapysy ýapyldy.';});}
+ if(Math.hypot(-32.5-player.position.x,33.5-player.position.z)<3.2)addInteraction({x:-32.5,z:33.5},'DÜKANA GIR',3.2,()=>{doorOpen=!doorOpen;doorPivot.rotation.y=doorOpen?-.95:0;if(doorOpen){shopPanel.hidden=false;updateShopPanel();return 'Dükana girdiňiz. Haryt saýlaň.';}shopPanel.hidden=true;return 'Dükanyň gapysy ýapyldy.';});}
  const current=interactions.update(player.position);vehicleHUD.setInteraction(current?.label??'HEREKET',Boolean(current)&&!activeVehicle&&!busPassenger);}
 function updateHUD(){const position=focusPosition(),inside=interiorManager?.active;locationLabel.textContent=inside?inside.name+' · '+(inside.floorIndex+1)+'-nji gat':locationName(position);document.querySelector('#mini-map').style.display='';stateLabel.textContent=activeVehicle?'Ulag sürýär':busPassenger?'Awtobusda ýolagçy':isSitting?'Dynç alýar':inside?'Binanyň içinde':'Pyýada';vehicleHUD.updateSpeed(activeVehicle?.speed??busPassenger?.speed??0);if(inside)miniMap.updateInterior(position,inside,inside.floorIndex);else miniMap.update(position,traffic.vehicles.map(e=>e.vehicle),buses.stops);updateProgressHUD();}
 let fpsFrames=0,fpsTime=0,saveElapsed=0;
