@@ -56,6 +56,10 @@ jobs:
           cp "$MODEL_PATH" public/assets/characters/player.glb
           node scripts/verify-character-glb.mjs public/assets/characters/player.glb
 
+      - name: Generate GLB interior asset packs
+        working-directory: web-game
+        run: node scripts/generate-interior-assets.mjs
+
       - name: Build web game
         working-directory: web-game
         run: npm run build

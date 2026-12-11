@@ -52,6 +52,7 @@ export class InteriorManager{
   const floorCount=Math.max(1,Math.min(3,building.record.floors??3));
   const elevator=['office','hotel'].includes(building.type)?new InteriorElevator(this.scene,center,{floorCount,floorHeight:room.height}):null;
   this.active={...room,building,floorRooms:[room],floorIndex:0,doorOpen:false,elevator};
+  this.attachInteriorAsset(room);
   const activeRoom=this.active;
   this.loader.loadCharacterTemplate().then(gltf=>{if(this.active===activeRoom)upgradeInteriorNPCs(activeRoom.npcs,gltf,this.quality);}).catch(error=>console.warn('[InteriorManager] Interior NPC GLB unavailable; procedural fallback retained.',error));
   player.position.set(room.spawn.x,0,room.spawn.z);controller.floorY=0;
@@ -110,6 +111,15 @@ export class InteriorManager{
   for(let i=0;i<count;i++){const button=document.createElement('button');button.className='floor-button';button.textContent=(i+1)+'-nji gat';button.addEventListener('click',()=>{const result=this.requestElevatorFloor(i,player,controller);const message=document.querySelector('#message');if(message)message.textContent=result;});panel.append(button);}
   const close=document.createElement('button');close.textContent='ÝAP';close.addEventListener('click',()=>this.hidePanel());panel.append(close);this.uiRoot.append(panel);this.panel=panel;
  }
+ attachInteriorAsset(room){
+  this.loader.loadInteriorAsset(room.type).then(gltf=>{
+   if(!this.active?.floorRooms.includes(room))return;
+   const asset=gltf.scene.clone(true);asset.name='interior-glb-pack-'+room.type;
+   asset.traverse(object=>{if(!object.isMesh)return;object.userData.sharedAssetGeometry=true;object.castShadow=false;object.receiveShadow=false;});
+   room.root.children.filter(child=>child.name.startsWith('furniture-')).forEach(child=>{child.visible=false;});
+   room.root.add(asset);room.assetRoot=asset;
+  }).catch(error=>console.warn('[InteriorManager] GLB furniture pack unavailable; procedural furniture retained.',error));
+ }
  showShopPanel(){
   this.hidePanel();const panel=document.createElement('div');panel.className='interior-panel';
   const heading=document.createElement('strong');heading.textContent='DÜKAN — ÖNÜMLER';
@@ -136,6 +146,6 @@ export class InteriorManager{
  hidePanel(){this.panel?.remove();this.panel=null;}
  update(dt){if(!this.active)return;this.elapsed+=dt;updateInteriorNPCs(this.active.npcs,dt);const arrived=this.active.elevator?.update(dt);if(arrived?.arrivedFloor!==undefined)this.switchFloor(arrived.arrivedFloor,arrived.rider.player,arrived.rider.controller);}
  setDaylight(value){this.daylight=value;if(this.active)this.active.floorRooms.forEach(room=>room.lighting.setDaylight(value));}
- setQuality(level){this.quality=level;this.factory.setQuality(level);if(this.active)this.active.floorRooms.forEach(room=>room.lighting.setQuality(level));}
- dispose(){if(this.active){this.active.floorRooms.forEach(room=>{disposeInteriorNPCs(room.npcs);this.loader.dispose(room.root);});this.active.elevator?.dispose();}this.hidePanel();this.factory.dispose();this.portalMaterial.dispose();for(const b of this.buildings){b.marker?.traverse?.(o=>{if(o.geometry)o.geometry.dispose();});b.marker?.removeFromParent?.();}}
+ setQuality(level){this.quality=level;this.factory.setQuality(level);if(this.active)this.active.floorRooms.forEach(room=>{room.lighting.setQuality(level);room.assetRoot?.traverse(object=>{const mats=Array.isArray(object.material)?object.material:[object.material];mats.forEach(material=>{if(material&&'roughness' in material)material.roughness=level==='low'?.95:.72;});});});}
+ dispose(){if(this.active){this.active.floorRooms.forEach(room=>{disposeInteriorNPCs(room.npcs);this.loader.dispose(room.root);});this.active.elevator?.dispose();}this.loader.disposeAssets();this.hidePanel();this.factory.dispose();this.portalMaterial.dispose();for(const b of this.buildings){b.marker?.traverse?.(o=>{if(o.geometry)o.geometry.dispose();});b.marker?.removeFromParent?.();}}
 }
