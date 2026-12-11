@@ -1,8 +1,8 @@
 export const SHOP_ITEMS = Object.freeze([
   { id: 'bike', name: 'Welosiped', description: 'Şäherde şahsy ulag hökmünde saklanýar.', price: 180, unique: true },
   { id: 'cityMap', name: 'Şäher kartasy', description: 'Şäheri öwrenmek üçin kolleksiýa kartasy.', price: 25, unique: true },
-  { id: 'water', name: 'Suw', description: 'Ýol üçin suw — sumkada saklanýar.', price: 5, unique: false },
-  { id: 'meal', name: 'Naharlanmaly toplum', description: 'Ýol üçin iýmit — sumkada saklanýar.', price: 15, unique: false }
+  { id: 'water', name: 'Suw', description: 'Suwsuzlygy 45 birlik azaldýar.', price: 5, unique: false },
+  { id: 'meal', name: 'Naharlanmaly toplum', description: 'Açlygy 40 birlik azaldýar.', price: 15, unique: false }
 ]);
 
 export class ShopSystem {
@@ -27,6 +27,16 @@ export class ShopSystem {
     economy.balance -= item.price;
     this.inventory[itemId] += 1;
     return { id: item.id, name: item.name, price: item.price, quantity: this.inventory[itemId], balance: economy.balance };
+  }
+
+  use(itemId, survival) {
+    if (!survival || !Number.isInteger(this.inventory[itemId]) || this.inventory[itemId] <= 0) return false;
+    let used = false;
+    if (itemId === 'water') used = survival.consumeWater();
+    else if (itemId === 'meal') used = survival.consumeMeal();
+    if (!used) return false;
+    this.inventory[itemId] -= 1;
+    return true;
   }
 
   serialize() {

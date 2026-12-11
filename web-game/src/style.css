@@ -36,3 +36,9 @@ button { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
 .shop-products small{color:#e2c58f;font-size:10px}
 .shop-products button{min-width:132px;max-width:46%;white-space:normal}
 @media(max-width:420px){.shop-card{padding:12px}.shop-products article{align-items:flex-start;flex-direction:column}.shop-products button{max-width:100%;width:100%}}
+
+#hunger-status[data-level="medium"],#thirst-status[data-level="medium"]{color:#f0cf78}
+#hunger-status[data-level="low"],#thirst-status[data-level="low"]{color:#ff8b79}
+.shop-actions{display:flex;gap:6px;min-width:150px;max-width:48%}
+.shop-actions button{flex:1;min-width:0;white-space:nowrap}
+@media(max-width:420px){.shop-actions{max-width:none;width:100%}}

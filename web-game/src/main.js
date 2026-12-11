@@ -20,6 +20,7 @@ import { InteriorManager } from './interiors/InteriorManager.js';
 import { MissionEngine } from './progression/MissionEngine.js';
 import { EconomySystem } from './progression/EconomySystem.js';
 import { ShopSystem } from './progression/ShopSystem.js';
+import { SurvivalSystem } from './progression/SurvivalSystem.js';
 import { SaveSystem } from './progression/SaveSystem.js';
 import { NavigationSystem } from './progression/NavigationSystem.js';
 const root=document.querySelector('#game-root'),loading=document.querySelector('#loading'),countLabel=document.querySelector('#collect-count'),message=document.querySelector('#message'),complete=document.querySelector('#complete');
@@ -57,10 +58,18 @@ const benches=[];for(const [x,z] of [[39,39],[61,39],[39,61],[61,61]]){const g=n
 const doorPivot=new THREE.Group();doorPivot.position.set(-32.5,0,33.5);scene.add(doorPivot);const doorFrame=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.6,.18),new THREE.MeshStandardMaterial({color:0xd5c2a0,roughness:.7}));doorFrame.position.set(-33.1,1.3,33.5);scene.add(doorFrame);const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.35,.12),new THREE.MeshStandardMaterial({color:0x76583e,roughness:.7}));door.position.set(.62,1.2,0);doorPivot.add(door);
 let doorOpen=false,isSitting=false,activeVehicle=null,busPassenger=null,found=0,collectedMarkers=[],yaw=0,pitch=.24,running=false;
 const input={x:0,y:0},clock=new THREE.Clock(),target=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),raycaster=new THREE.Raycaster(),collidableMeshes=[];
-const economy=new EconomySystem(250),shop=new ShopSystem(),saveSystem=new SaveSystem();
+const economy=new EconomySystem(250),shop=new ShopSystem(),survival=new SurvivalSystem(),saveSystem=new SaveSystem();
 const shopPanel=document.querySelector('#shop-panel');
+function updateSurvivalHUD(){
+ const state=survival.snapshot();
+ const hunger=document.querySelector('#hunger-status'),thirst=document.querySelector('#thirst-status');
+ hunger.textContent='AÇLYK: '+Math.round(state.hunger)+'%';
+ thirst.textContent='SUW: '+Math.round(state.thirst)+'%';
+ hunger.dataset.level=state.hungerLevel;thirst.dataset.level=state.thirstLevel;
+}
 function updateShopPanel(){
  document.querySelector('#shop-balance').textContent='BALANS: '+economy.balance+' TMT';
+ updateSurvivalHUD();
  for(const item of ['bike','cityMap','water','meal']){
   const count=shop.inventory[item]??0,button=document.querySelector('[data-shop-item="'+item+'"]'),label=document.querySelector('[data-shop-count="'+item+'"]');
   if(label)label.textContent='Sany: '+count;
@@ -99,11 +108,12 @@ function applyMissionProgress(type,amount=1){
  updateProgressHUD();
 }
 function captureSave(){
- return {player:{x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y},found,collectedMarkers:[...collectedMarkers],economy:economy.serialize(),shop:shop.serialize(),missions:missions.serialize(),ownedItems:[...ownedItems],savedAt:Date.now()};
+ return {player:{x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y},found,collectedMarkers:[...collectedMarkers],economy:economy.serialize(),shop:shop.serialize(),survival:survival.serialize(),missions:missions.serialize(),ownedItems:[...ownedItems],savedAt:Date.now()};
 }
 function restoreSave(){
  const data=saveSystem.load();
- if(!data||!data.player||!Number.isFinite(data.player.x)||!Number.isFinite(data.player.z)||!Number.isInteger(data.found)||data.found<0||data.found>5||!economy.restore(data.economy)||!missions.restore(data.missions)||!shop.restore(data.shop??{bike:Array.isArray(data.ownedItems)&&data.ownedItems.includes('bike')?1:0}))return false;
+ if(!data||!data.player||!Number.isFinite(data.player.x)||!Number.isFinite(data.player.z)||!Number.isInteger(data.found)||data.found<0||data.found>5||(data.survival!==undefined&&!SurvivalSystem.isValidState(data.survival))||!economy.restore(data.economy)||!missions.restore(data.missions)||!shop.restore(data.shop??{bike:Array.isArray(data.ownedItems)&&data.ownedItems.includes('bike')?1:0}))return false;
+ if(data.survival)survival.restore(data.survival);
  player.position.set(THREE.MathUtils.clamp(data.player.x,-244,244),Number.isFinite(data.player.y)?data.player.y:0,THREE.MathUtils.clamp(data.player.z,-244,244));
  player.rotation.y=Number.isFinite(data.player.yaw)?data.player.yaw:0;
  collectedMarkers=Array.isArray(data.collectedMarkers)?[...new Set(data.collectedMarkers.filter(index=>Number.isInteger(index)&&index>=0&&index<markers.length))]:Array.from({length:data.found},(_,index)=>index);
@@ -122,6 +132,13 @@ document.querySelector('#load-button').addEventListener('click',()=>{message.tex
 document.querySelector('#buy-bike-button').addEventListener('click',()=>{shopPanel.hidden=false;updateShopPanel();});
 document.querySelector('#shop-close').addEventListener('click',()=>{shopPanel.hidden=true;});
 shopPanel.addEventListener('click',(event)=>{
+ const useButton=event.target.closest('[data-use-item]');
+ if(useButton){
+  const itemId=useButton.dataset.useItem;
+  if(!shop.use(itemId,survival)){message.textContent='Bu önümi ulanyp bolmaýar: ätiýaç ýok ýa-da görkeziji doly.';updateShopPanel();return;}
+  message.textContent=(itemId==='water'?'Suw içdiňiz. Suw derejesi dikeldildi.':'Naharlanyp, açlyk derejesini dikeldiňiz.');
+  updateProgressHUD();updateShopPanel();saveSystem.save(captureSave());return;
+ }
  const button=event.target.closest('[data-shop-item]');
  if(!button)return;
  const receipt=shop.purchase(button.dataset.shopItem,economy);
@@ -145,9 +162,9 @@ function updateInteractions(){interactions.clear();if(interiorManager?.active){c
  const bench=benches.find(b=>Math.hypot(b.position.x-player.position.x,b.position.z-player.position.z)<2.8);if(bench)addInteraction(bench.position,bench.label,2.8,()=>{isSitting=!isSitting;player.position.set(bench.position.x+1.8,0,bench.position.z);player.rotation.y=Math.PI/2;message.textContent=isSitting?'Oturgyçda dynç alýarsyňyz.':'Hereket edip bilersiňiz.';return isSitting?'Oturgyçda oturdyňyz.':'Ýerinden turduňyz.';});
  if(Math.hypot(-32.5-player.position.x,33.5-player.position.z)<3.2)addInteraction({x:-32.5,z:33.5},'DÜKANA GIR',3.2,()=>{doorOpen=!doorOpen;doorPivot.rotation.y=doorOpen?-.95:0;if(doorOpen){shopPanel.hidden=false;updateShopPanel();return 'Dükana girdiňiz. Haryt saýlaň.';}shopPanel.hidden=true;return 'Dükanyň gapysy ýapyldy.';});}
  const current=interactions.update(player.position);vehicleHUD.setInteraction(current?.label??'HEREKET',Boolean(current)&&!activeVehicle&&!busPassenger);}
-function updateHUD(){const position=focusPosition(),inside=interiorManager?.active;locationLabel.textContent=inside?inside.name+' · '+(inside.floorIndex+1)+'-nji gat':locationName(position);document.querySelector('#mini-map').style.display='';stateLabel.textContent=activeVehicle?'Ulag sürýär':busPassenger?'Awtobusda ýolagçy':isSitting?'Dynç alýar':inside?'Binanyň içinde':'Pyýada';vehicleHUD.updateSpeed(activeVehicle?.speed??busPassenger?.speed??0);if(inside)miniMap.updateInterior(position,inside,inside.floorIndex);else miniMap.update(position,traffic.vehicles.map(e=>e.vehicle),buses.stops);updateProgressHUD();}
+function updateHUD(){updateSurvivalHUD();const position=focusPosition(),inside=interiorManager?.active;locationLabel.textContent=inside?inside.name+' · '+(inside.floorIndex+1)+'-nji gat':locationName(position);document.querySelector('#mini-map').style.display='';stateLabel.textContent=activeVehicle?'Ulag sürýär':busPassenger?'Awtobusda ýolagçy':isSitting?'Dynç alýar':inside?'Binanyň içinde':'Pyýada';vehicleHUD.updateSpeed(activeVehicle?.speed??busPassenger?.speed??0);if(inside)miniMap.updateInterior(position,inside,inside.floorIndex);else miniMap.update(position,traffic.vehicles.map(e=>e.vehicle),buses.stops);updateProgressHUD();}
 let fpsFrames=0,fpsTime=0,saveElapsed=0;
-function animate(){requestAnimationFrame(animate);const now=performance.now();performanceMonitor.recordFrame(now);const dt=Math.min(clock.getDelta(),.04),focus=focusPosition();saveElapsed+=dt;if(saveElapsed>=8){saveElapsed=0;saveSystem.save(captureSave());}dayNight.update(dt);weather.update(dt,focus);trafficLights.update(dt);traffic.update(dt,focus);buses.update(dt);npcs.update(dt,focus);interiorManager?.update(dt);updatePlayer(dt);if(uiScheduler.update(dt)){updateInteractions();updateHUD();}updateCamera(dt);audio.updateVehicle(activeVehicle?.speed??0);fpsFrames++;fpsTime+=dt;if(fpsTime>=1){const fps=Math.round(fpsFrames/fpsTime);fpsLabel.textContent=fps+' FPS';const nextQuality=qualityGovernor.update(fps,graphicsQuality);if(nextQuality){setGraphicsQuality(nextQuality);message.textContent='FPS peseldi: grafika awtomatiki '+GRAPHICS_QUALITY[nextQuality].label+' derejesine geçirildi.';}fpsFrames=0;fpsTime=0;}if(!diagnosticsPanel.hidden&&now-diagnosticsLastRefresh>1000){refreshDiagnostics();diagnosticsLastRefresh=now;}district.update(camera);renderer.render(scene,camera);}
+function animate(){requestAnimationFrame(animate);const now=performance.now();performanceMonitor.recordFrame(now);const dt=Math.min(clock.getDelta(),.04),focus=focusPosition();survival.update(dt);saveElapsed+=dt;if(saveElapsed>=8){saveElapsed=0;saveSystem.save(captureSave());}dayNight.update(dt);weather.update(dt,focus);trafficLights.update(dt);traffic.update(dt,focus);buses.update(dt);npcs.update(dt,focus);interiorManager?.update(dt);updatePlayer(dt);if(uiScheduler.update(dt)){updateInteractions();updateHUD();}updateCamera(dt);audio.updateVehicle(activeVehicle?.speed??0);fpsFrames++;fpsTime+=dt;if(fpsTime>=1){const fps=Math.round(fpsFrames/fpsTime);fpsLabel.textContent=fps+' FPS';const nextQuality=qualityGovernor.update(fps,graphicsQuality);if(nextQuality){setGraphicsQuality(nextQuality);message.textContent='FPS peseldi: grafika awtomatiki '+GRAPHICS_QUALITY[nextQuality].label+' derejesine geçirildi.';}fpsFrames=0;fpsTime=0;}if(!diagnosticsPanel.hidden&&now-diagnosticsLastRefresh>1000){refreshDiagnostics();diagnosticsLastRefresh=now;}district.update(camera);renderer.render(scene,camera);}
 animate();loading.remove();
 const times=[7.5,12,17.5,21.5,2.5];let timeIndex=1,speedIndex=0;timeButton.addEventListener('click',()=>{timeIndex=(timeIndex+1)%times.length;dayNight.setTime(times[timeIndex]);});const speeds=[.025,.07,.16];speedButton.addEventListener('click',()=>{speedIndex=(speedIndex+1)%speeds.length;dayNight.setSpeed(speeds[speedIndex]);speedButton.textContent=['1×','3×','6×'][speedIndex];});
 const zone=document.querySelector('#joystick-zone'),base=document.querySelector('#joystick-base'),stick=document.querySelector('#joystick-stick');let joyPointer=null,lookPointer=null,lastX=0,lastY=0;
