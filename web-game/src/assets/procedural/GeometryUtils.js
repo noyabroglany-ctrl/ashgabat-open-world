@@ -34,7 +34,7 @@ export function getTriangleCount(root) {
   });
   return Math.floor(total);
 }
-export function disposeModel(root) {
+export function disposeModel(root, options = {}) {
   const geometries = new Set(), materials = new Set();
   root.traverse(node => {
     if (node.geometry) geometries.add(node.geometry);
@@ -42,5 +42,5 @@ export function disposeModel(root) {
     for (const material of list) if (material) materials.add(material);
   });
   for (const geometry of geometries) geometry.dispose();
-  for (const material of materials) material.dispose();
+  if (options.disposeMaterials === true) for (const material of materials) material.dispose();
 }
