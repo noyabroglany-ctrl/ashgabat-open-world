@@ -34,7 +34,7 @@ It builds the Vite web app, generates the Capacitor Android wrapper, runs Gradle
 
 ## Verification and limitations
 
-See `PROJECT_STATUS.md`, `TODO.md` and `CHANGELOG.md`. The Stage 3 source is committed, but the latest Android build and physical-device tests must be checked separately. Do not assume 30–60 FPS or verified collision behavior without testing on a device.
+See `PROJECT_STATUS.md`, `TODO.md` and `CHANGELOG.md`. The Stage 3 source is committed. GitHub Actions run #8 successfully built and uploaded the Android debug APK; physical-device tests must still be completed. Do not assume 30–60 FPS or verified collision behavior without testing on a device.
 
 The current environment uses procedural Three.js geometry and materials, not detailed imported landmark models. It does not yet include building interiors, functioning traffic signals, vehicles, pedestrian AI, baked GI, Unity Scenes/Prefabs or Unity LOD Groups. The Unity 6 / URP source remains preserved but inactive.
 

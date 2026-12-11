@@ -11,7 +11,7 @@
 - Preserved the third-person player and mobile controls; added building collision checks and camera obstruction handling.
 - Added Android-oriented instancing, limited point lights, capped pixel ratio and distance-based facade/roof detail visibility.
 - Source commit: `059e39d87dca7830fb038b850dd20c269f220a55`.
-- Latest Android workflow run #8 is pending at the time of this update. No device test or FPS claim is made.
+- GitHub Actions run #8 succeeded: Vite production build, Capacitor Android project generation, Gradle `assembleDebug` and APK artifact upload all passed. Artifact size: 3,858,315 bytes (~3.86 MB). No device test or FPS claim is made.
 - Unity Editor-specific Scene/Prefab/URP deliverables were not created because the active implementation is Three.js; legacy Unity files were not modified.
 
 ## 2026-12-11 — Three.js mobile prototype

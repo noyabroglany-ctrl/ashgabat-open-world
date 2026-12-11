@@ -11,7 +11,7 @@
 - [x] Add day/night lighting, automatic street-lamp glow, time presets and time-speed control.
 - [x] Add building collision checks and camera obstruction raycast.
 - [x] Add mobile-oriented instancing, pixel-ratio cap and distance-based facade/roof detail visibility.
-- [ ] Confirm the latest Stage 3 GitHub Actions web build and Android APK build.
+- [x] Confirm the Stage 3 GitHub Actions web build and Android APK build (run #8 succeeded; artifact uploaded).
 - [ ] Install and test on Android; verify movement, collisions, camera obstruction, touch controls and performance.
 - [ ] Improve detailed landmarks and add actual asset models/textures where available.
 - [ ] Validate doors/building entry before implementing interiors.
