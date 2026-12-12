@@ -26,7 +26,7 @@ test('pause, resume and abandon preserve explicit mission states', () => {
   assert.equal(manager.abandon(), true); assert.equal(manager.states.one, 'Abandoned');
 });
 test('objective payload can target one objective without incrementing another', () => {
-  const progress = new MissionProgress({ id: 'x', title: 'x', objectives: [{ id: 'a', type: 'ReachLocation', target: 1 }, { id: 'b', type: 'ReachLocation', target: 1 }] });
+  const progress = new MissionProgress({ id: 'x', title: 'x', objectives: [{ id: 'a', type: 'ReachLocation', target: 1 }, { id: 'b', type: 'ReachLocation', target: 1, parallel: true }] });
   progress.record('ReachLocation', { objectiveId: 'b' }); assert.deepEqual(progress.snapshot(), { a: 0, b: 1 });
 });
 test('rewards calculate levels and preserve unlock collections', () => {
