@@ -57,5 +57,6 @@ export function generateInterior({id,type,name,center,materials,quality='medium'
   }
  }
  const lighting=new InteriorLighting(root,quality),npcs=createInteriorNPCs(root,type,materials);
+ npcs.forEach((npc)=>items.push({action:'talk',label:'GEPLENIŞ',position:{x:center.x+npc.position.x,z:center.z+npc.position.z},npc,range:2.5}));
  return {root,id,type,name,center,width,depth,height,doorPivot,internalDoors,items,furnitureColliders,lighting,npcs,spawn:{x:center.x-1.8,y:floorIndex*height,z:center.z+4.2},floorIndex};
 }

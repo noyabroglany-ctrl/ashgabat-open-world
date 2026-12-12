@@ -14,4 +14,7 @@ export class BusSystem {
  }
  getNearbyStop(position,maxDistance=18){return this.stops.map(s=>({...s,distance:Math.hypot(s.x-position.x,s.z-position.z)})).filter(s=>s.distance<maxDistance).sort((a,b)=>a.distance-b.distance)[0]??null;}
  getStatus(){return this.currentStop>=0?this.stops[this.currentStop].name:'Ugur boýunça hereket edýär';}
+ getStop(index){return Number.isInteger(index)?this.stops[index]??null:null;}
+ isStoppedAt(index){return this.currentStop===index&&this.wait>0;}
+ getNextStop(index=this.currentStop){return this.stops.length?this.stops[(Math.max(0,index)+1)%this.stops.length]:null;}
 }

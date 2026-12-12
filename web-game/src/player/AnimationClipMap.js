@@ -7,6 +7,11 @@ const patterns = {
   land: /land(ing)?/i,
   turn: /turn/i,
   stop: /stop|brake|decel/i,
+  talk: /talk|speaking|gesture/i,
+  sit: /sit|sitting/i,
+  stand: /stand|standing|rise/i,
+  look: /look|headturn/i,
+  carry: /carry|holding|walkcarry/i,
 };
 export function resolveAnimationClip(clips, state) {
   const pattern = patterns[state];

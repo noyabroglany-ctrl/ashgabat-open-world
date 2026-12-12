@@ -32,7 +32,11 @@ function makeNPC(root, materials, x, z, role, index) {
     group.add(arm);
     arms.push(arm);
   }
-  group.userData = { role, phase: index * .9, arms, shirt, state: 'idle', model: null, mixer: null, actions: new Map() };
+  const npcType = role === 'worker' ? 'restaurantWorker' : role === 'customer' ? 'pedestrian' : role === 'receptionist' ? 'officeWorker' : role === 'staff' ? 'securityStaff' : 'shopkeeper';
+  const names = ['Mähri', 'Serdar', 'Gülnar', 'Myrat', 'Selbi', 'Döwlet'];
+  const roleLabel = ({ shopkeeper: 'Dükançy', worker: 'Işgär', customer: 'Müşderi', receptionist: 'Kabul ediji', staff: 'Işgär' })[role] ?? 'Şäher ýaşaýjysy';
+  const dailySchedule = role === 'customer' ? [{ start: 10, end: 20, state: 'shopping' }] : [{ start: 8, end: 23, state: 'working' }];
+  group.userData = { role, npcId: 'interior-' + role + '-' + index, npcType, displayName: names[index % names.length], roleLabel, characterModel: '/assets/characters/player.glb', animationSet: 'ara3d-human-locomotion', movementSpeed: 0.8, currentState: 'idle', currentLocation: 'Binanyň içinde', dailySchedule, interactionProfile: { topics: ['greeting', 'directions', 'nearby', 'shops', 'transport', 'general'] }, dialogueSeed: index + role.length, phase: index * .9, arms, shirt, state: 'idle', model: null, mixer: null, actions: new Map() };
   root.add(group);
   return group;
 }

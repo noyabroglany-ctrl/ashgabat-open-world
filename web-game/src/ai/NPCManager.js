@@ -1,24 +1,245 @@
 import * as THREE from 'three';
 import { NavigationSystem } from './NavigationSystem.js';
 import { NPCController } from './NPCController.js';
-const COLORS=[0x416a83,0x8a6848,0x526c55,0x6f557a,0x9a714b,0x3f6870],LIMITS={low:7,medium:13,high:20};
+import { NPC_TYPES } from './NPCProfiles.js';
+import { NPCScheduleSystem } from './NPCScheduleSystem.js';
+import { NPCPopulationSystem } from './NPCPopulationSystem.js';
+import { NPCModelLibrary } from './NPCModelLibrary.js';
+import { NPCDebugOverlay } from './NPCDebugOverlay.js';
+import { setInteriorNPCState } from '../interiors/InteriorNPCs.js';
+
+const COLORS = [0x416a83, 0x8a6848, 0x526c55, 0x6f557a, 0x9a714b, 0x3f6870, 0x71818c, 0x806b58];
+const WAITING = [{ x: 4, z: -100 }, { x: 96, z: 100 }, { x: 96, z: -100 }];
+
 export class NPCManager {
- constructor(scene,district,trafficLights){
-  this.scene=scene;this.navigation=new NavigationSystem(district);this.trafficLights=trafficLights;this.materials=COLORS.map(color=>new THREE.MeshStandardMaterial({color,roughness:.92}));
-  this.pool=[];this.activeCount=0;this.quality='medium';this.elapsed=0;
-  for(let i=0;i<LIMITS.high;i++){const route=this.navigation.walkRoutes[i%this.navigation.walkRoutes.length]??[{x:0,z:0},{x:8,z:0}];this.pool.push(new NPCController(scene,route,i,this.materials));this.pool[i].root.visible=false;}
-  const waiting=[{x:4,z:-100},{x:96,z:100},{x:96,z:-100}];
-  waiting.forEach((p,i)=>{const npc=this.pool[i];npc.root.position.set(p.x+1.5,0,p.z+1.5);npc.setState('waiting',6+i*2);});
-  const seated=[{x:39,z:39},{x:61,z:61}];
-  seated.forEach((p,i)=>{const npc=this.pool[i+3];npc.root.position.set(p.x,0,p.z);npc.setState('sitting',12+i*4);});
-  this.setQuality('medium');
- }
- setQuality(level){this.quality=level;this.activeCount=LIMITS[level]??LIMITS.medium;this.pool.forEach((npc,i)=>{npc.active=i<this.activeCount;npc.root.visible=npc.active;});}
- update(dt,playerPosition){
-  this.elapsed+=dt;
-  for(let i=0;i<this.activeCount;i++){const npc=this.pool[i];try{npc.update(dt,this.navigation,this.trafficLights,playerPosition,this.elapsed);}catch(error){npc.setState('idle',2);console.warn('[NPCManager] NPC update failed:',i,error);}}
-  for(let i=0;i<this.activeCount;i++)for(let j=i+1;j<this.activeCount;j++){const a=this.pool[i],b=this.pool[j];if(!a.root.visible||!b.root.visible)continue;const dx=b.root.position.x-a.root.position.x,dz=b.root.position.z-a.root.position.z,d=Math.hypot(dx,dz);if(d>0&&d<.85){const push=(.85-d)*.5;a.root.position.x-=dx/d*push;b.root.position.x+=dx/d*push;a.root.position.z-=dz/d*push;b.root.position.z+=dz/d*push;}}
- }
- getNearest(position,maxDistance=3.2){let nearest=null,best=maxDistance;for(let i=0;i<this.activeCount;i++){const npc=this.pool[i];if(!npc.root.visible)continue;const d=Math.hypot(npc.root.position.x-position.x,npc.root.position.z-position.z);if(d<best){best=d;nearest=npc;}}return nearest;}
- dispose(){this.pool.forEach(npc=>npc.dispose());this.materials.forEach(m=>m.dispose());}
+  constructor(scene, district, trafficLights, options = {}) {
+    this.scene = scene;
+    this.navigation = new NavigationSystem(district);
+    this.trafficLights = trafficLights;
+    this.materials = COLORS.map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.88 }));
+    this.population = new NPCPopulationSystem(options.quality ?? 'medium');
+    this.schedule = new NPCScheduleSystem();
+    this.modelLibrary = new NPCModelLibrary(options.characterModel);
+    this.dialogueSystem = null;
+    this.interiorManager = null;
+    this.trafficManager = null;
+    this.pool = [];
+    this.activeCount = 0;
+    this.quality = options.quality ?? 'medium';
+    this.elapsed = 0;
+    this.scheduleElapsed = 0;
+    this.debugElapsed = 0;
+    this.updateTimeMs = 0;
+    this.busRiders = new Map();
+    for (let i = 0; i < 20; i++) {
+      const npcType = NPC_TYPES[i % NPC_TYPES.length];
+      const route = this.navigation.walkRoutes[i % this.navigation.walkRoutes.length] ?? [{ x: 0, z: 0 }, { x: 8, z: 0 }];
+      const npc = new NPCController(scene, route, i, this.materials, {
+        npcType,
+        dailySchedule: this.schedule.getSchedule(npcType),
+        modelLibrary: this.modelLibrary
+      });
+      this.pool.push(npc);
+      npc.root.visible = false;
+    }
+    WAITING.forEach((point, i) => {
+      const npc = this.pool[i];
+      npc.root.position.set(point.x + 1.5, 0, point.z + 1.5);
+      npc.setState('waiting', 6 + i * 2);
+      npc.currentLocation = 'Awtobus duralgasy';
+    });
+    [{ x: 39, z: 39 }, { x: 61, z: 61 }].forEach((point, i) => {
+      const npc = this.pool[i + 3];
+      npc.root.position.set(point.x, 0, point.z);
+      npc.setState('sitting', 12 + i * 4);
+      npc.currentLocation = 'Merkezi seýilgäh';
+    });
+    this.debug = new NPCDebugOverlay(scene, options.uiRoot ?? globalThis.document?.querySelector?.('#game-root'));
+    if (globalThis.location?.search?.includes('npcDebug=1')) this.debug.setEnabled(true);
+    this.setQuality(this.quality);
+    this.modelLibrary.load().then(() => {
+      for (const npc of this.pool) this.modelLibrary.attach(npc);
+    }).catch((error) => console.warn('[NPCManager] GLB unavailable; articulated fallback models retained.', error));
+    globalThis.addEventListener?.('keydown', (event) => {
+      if (event.key === 'F3' && !event.repeat) this.debug.setEnabled(!this.debug.enabled);
+    });
+  }
+
+  setDialogueSystem(dialogueSystem) { this.dialogueSystem = dialogueSystem; }
+  setInteriorManager(manager) { this.interiorManager = manager; }
+  setTrafficManager(manager) { this.trafficManager = manager; }
+
+  setQuality(level) {
+    this.population.setLevel(level);
+    this.quality = this.population.level;
+    this.activeCount = this.population.getLimit();
+    this.pool.forEach((npc, index) => {
+      npc.active = index < this.activeCount;
+      if (!npc.scheduleHidden) npc.root.visible = npc.active;
+    });
+  }
+
+  updateSchedules(timeOfDay) {
+    for (let i = 0; i < this.activeCount; i++) {
+      const npc = this.pool[i];
+      const result = this.schedule.resolve(npc.npcType, timeOfDay);
+      npc.dailySchedule = this.schedule.getSchedule(npc.npcType);
+      npc.scheduleState = result.state;
+      npc.scheduleHidden = result.state === 'goingHome' && npc.npcType !== 'securityStaff';
+      if (this.busRiders.has(npc.npcId)) continue;
+      if (npc.scheduleHidden) {
+        npc.root.visible = false;
+        npc.setState('goingHome');
+        continue;
+      }
+      if (npc.state === 'goingHome' || npc.state === 'working' || npc.state === 'sitting' || npc.state === 'walking') {
+        if (npc.state !== result.state) npc.setState(result.state);
+      }
+      if (result.state === 'working' && npc.npcType === 'student') npc.currentLocation = 'Okuw merkezi';
+      else if (result.state === 'working') npc.currentLocation = 'Iş ýeri';
+      else if (result.state === 'sitting') npc.currentLocation = 'Seýilgäh';
+      else if (result.state === 'walking') npc.currentLocation = 'Şäher köçesi';
+    }
+    this.syncInteriorSchedules(timeOfDay);
+  }
+
+  syncInteriorSchedules(timeOfDay) {
+    const active = this.interiorManager?.active;
+    if (!active?.npcs) return;
+    for (const npc of active.npcs) {
+      const role = npc.userData?.role;
+      const state = role === 'customer' ? (timeOfDay >= 10 && timeOfDay < 20 ? 'walk' : 'idle') :
+        role === 'shopkeeper' || role === 'worker' || role === 'receptionist' || role === 'staff'
+          ? (timeOfDay >= 8 && timeOfDay < 23 ? 'talk' : 'idle') : 'idle';
+      if (npc.userData?.state !== state) {
+        npc.userData.state = state;
+        setInteriorNPCState(npc, state === 'talk' ? 'talk' : state === 'walk' ? 'walk' : 'idle');
+        npc.userData.arms?.forEach((arm, i) => { arm.rotation.x = i ? -0.12 : 0.12; });
+      }
+    }
+  }
+
+  update(dt, playerPosition, timeOfDay = 12, buses = null) {
+    const started = globalThis.performance?.now?.() ?? Date.now();
+    this.elapsed += dt;
+    this.scheduleElapsed += dt;
+    if (this.scheduleElapsed >= 2 || this.elapsed === dt) {
+      this.scheduleElapsed = 0;
+      this.updateSchedules(timeOfDay);
+    }
+    const visible = this.pool.filter((npc) => npc.active && npc.root.visible);
+    const vehicles = this.trafficManager?.vehicles ?? [];
+    for (let i = 0; i < this.activeCount; i++) {
+      const npc = this.pool[i];
+      if (!npc.active || npc.scheduleHidden) continue;
+      const distance = Math.hypot(npc.root.position.x - playerPosition.x, npc.root.position.z - playerPosition.z);
+      const interval = distance > 80 ? 0.55 : distance > 38 ? 0.2 : 0;
+      npc._throttleElapsed = (npc._throttleElapsed ?? 0) + dt;
+      npc._throttle = (npc._throttle ?? 0) - dt;
+      if (npc._throttle > 0) continue;
+      npc._throttle = interval;
+      const updateDt = Math.min(npc._throttleElapsed, 0.5);
+      npc._throttleElapsed = 0;
+      try {
+        npc.update(updateDt, this.navigation, this.trafficLights, playerPosition, this.elapsed, visible, vehicles);
+      } catch (error) {
+        npc.setState('idle', 2);
+        console.warn('[NPCManager] NPC update failed:', npc.npcId, error);
+      }
+    }
+    this.resolveCrowdCollisions(visible);
+    this.updateTransit(buses, dt);
+    this.debugElapsed += dt;
+    if (this.debugElapsed >= 0.25) {
+      this.debugElapsed = 0;
+      this.debug.update(this.pool, { updateMs: this.updateTimeMs });
+    }
+    this.updateTimeMs = (globalThis.performance?.now?.() ?? Date.now()) - started;
+  }
+
+  resolveCrowdCollisions(npcs) {
+    const cellSize = 2;
+    const cells = new Map();
+    for (const npc of npcs) {
+      if (!npc.root.visible) continue;
+      const key = Math.floor(npc.root.position.x / cellSize) + ':' + Math.floor(npc.root.position.z / cellSize);
+      if (!cells.has(key)) cells.set(key, []);
+      cells.get(key).push(npc);
+    }
+    for (const npc of npcs) {
+      if (!npc.root.visible) continue;
+      const cx = Math.floor(npc.root.position.x / cellSize), cz = Math.floor(npc.root.position.z / cellSize);
+      for (let x = cx - 1; x <= cx + 1; x++) for (let z = cz - 1; z <= cz + 1; z++) {
+        for (const other of cells.get(x + ':' + z) ?? []) {
+          if (other === npc || other.index < npc.index) continue;
+          const dx = other.root.position.x - npc.root.position.x, dz = other.root.position.z - npc.root.position.z;
+          const d = Math.hypot(dx, dz);
+          if (d > 0 && d < 0.78) {
+            const push = (0.78 - d) * 0.5;
+            npc.root.position.x -= dx / d * push;
+            npc.root.position.z -= dz / d * push;
+            other.root.position.x += dx / d * push;
+            other.root.position.z += dz / d * push;
+          }
+        }
+      }
+    }
+  }
+
+  updateTransit(buses, dt = 1 / 60) {
+    if (!buses || !this.pool.length) return;
+    const stopIndex = buses.currentStop;
+    if (stopIndex >= 0 && buses.wait > 0) {
+      const stop = buses.stops[stopIndex];
+      for (const npc of this.pool) {
+        if (!npc.active || this.busRiders.has(npc.npcId) || npc.state !== 'waiting') continue;
+        const distance = Math.hypot(npc.root.position.x - stop.x, npc.root.position.z - stop.z);
+        if (distance > 5.5) continue;
+        npc.setState('boardingBus', 0.8);
+        this.busRiders.set(npc.npcId, { npc, targetStop: (stopIndex + 1) % buses.stops.length, phase: 'boarding', elapsed: 0 });
+      }
+    }
+    for (const [id, rider] of this.busRiders) {
+      rider.elapsed += Math.max(0, dt);
+      if (rider.phase === 'boarding' && rider.elapsed >= 0.8) {
+        rider.phase = 'riding';
+        rider.npc.setState('idle');
+        rider.npc.root.visible = false;
+      } else if (rider.phase === 'riding' && stopIndex === rider.targetStop && buses.wait > 0) {
+        const stop = buses.stops[stopIndex];
+        rider.npc.root.position.set(stop.x + 4.5, 0, stop.z + 4.5);
+        rider.npc.root.visible = true;
+        rider.npc.setState('leavingBus', 0.8);
+        rider.phase = 'leaving';
+        rider.elapsed = 0;
+      } else if (rider.phase === 'leaving' && rider.elapsed >= 0.8) {
+        rider.npc.setState('walking');
+        this.busRiders.delete(id);
+      }
+    }
+  }
+
+  getNearest(position, maxDistance = 3.2) {
+    let nearest = null, best = maxDistance;
+    for (let i = 0; i < this.activeCount; i++) {
+      const npc = this.pool[i];
+      if (!npc.root.visible || !npc.active) continue;
+      const distance = Math.hypot(npc.root.position.x - position.x, npc.root.position.z - position.z);
+      if (distance < best) { best = distance; nearest = npc; }
+    }
+    return nearest;
+  }
+
+  openDialogue(npc, topic = 'general') {
+    if (!npc) return false;
+    npc.setState('talking', 5);
+    const data = this.dialogueSystem?.open(npc, topic);
+    return data?.text ?? npc.talk();
+  }
+
+  dispose() {
+    this.debug.dispose();
+    this.pool.forEach((npc) => npc.dispose());
+    this.materials.forEach((material) => material.dispose());
+  }
 }
