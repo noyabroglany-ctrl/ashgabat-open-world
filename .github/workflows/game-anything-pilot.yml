@@ -64,7 +64,7 @@ jobs:
         working-directory: .ga-source
         run: |
           set -o pipefail
-          node harness/cli/ga.mjs verify "$GITHUB_WORKSPACE/tools/game-anything-pilot" --only controls 2>&1 | tee "$GITHUB_WORKSPACE/artifacts/verify.log"
+          node harness/cli/ga.mjs verify "$GITHUB_WORKSPACE/tools/game-anything-pilot" --only launch,render,input,controls 2>&1 | tee "$GITHUB_WORKSPACE/artifacts/verify.log"
 
       - name: Upload pilot verification reports
         if: always()
