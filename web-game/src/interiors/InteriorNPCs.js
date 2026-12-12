@@ -114,6 +114,7 @@ export function setInteriorNPCState(npc, state) {
   const data = npc?.userData;
   if (!data) return false;
   data.state = state;
+  data.currentState = state;
   if (!data.mixer || !Array.isArray(data.clips)) return false;
   const clip = resolveAnimationClip(data.clips, state);
   if (!clip) return false;

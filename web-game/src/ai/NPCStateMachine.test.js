@@ -13,6 +13,7 @@ test('timed states expire deterministically and preserve transition history', ()
   machine.setState('waiting', 0.5);
   assert.equal(machine.update(0.2), false);
   assert.equal(machine.snapshot().previousState, 'walking');
-  assert.equal(machine.update(0.3), true);
+  assert.equal(machine.update(0.25), false);
+  assert.equal(machine.update(0.05), true);
   assert.equal(machine.snapshot().remaining, 0);
 });
