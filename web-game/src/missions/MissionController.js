@@ -14,7 +14,7 @@ export class MissionController {
       if (next) this.manager.start(next);
       this.refreshMarker(); this.ui?.render();
     } });
-    this.markers = new MissionMarkers(scene); this.ui = new MissionUI(root, this.manager);
+    this.markers = new MissionMarkers(scene); this.ui = new MissionUI(root, this.manager, { startMission: (id) => { const started = this.manager.start(id); if (started) { this.visited = new Set(); this.refreshMarker(); this.ui.render(); } return started; }, onChange: () => { this.refreshMarker(); this.ui.render(); } });
     this.manager.start(definitions.find((item) => !item.sideQuest)?.id);
     this.refreshMarker(); this.ui.render();
   }
