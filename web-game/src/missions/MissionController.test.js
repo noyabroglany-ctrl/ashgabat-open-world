@@ -71,6 +71,7 @@ test('repeatable visit-location quests can be completed again', () => {
     }] }
   ];
   const controller = new MissionController({ root: null, scene: new THREE.Scene(), definitions });
+  assert.equal(controller.manager.abandon(), true);
   assert.equal(controller.manager.start('repeat'), true);
   controller.update({ x: 0, z: 0 }, 12);
   assert.equal(controller.manager.states.repeat, 'Available');
