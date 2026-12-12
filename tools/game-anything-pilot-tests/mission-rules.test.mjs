@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import missionRules, { MISSION_STEPS } from "../game/rules.mjs";
+import missionRules, { MISSION_STEPS } from "../game-anything-pilot/game/rules.mjs";
 
 function createState(seed = 41) {
   return { seed, turn: 0, log: [], ...missionRules.init(seed) };
