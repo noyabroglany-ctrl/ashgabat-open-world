@@ -112,7 +112,9 @@ export function upgradeInteriorNPCs(npcs, gltf, quality = 'medium') {
 
 export function setInteriorNPCState(npc, state) {
   const data = npc?.userData;
-  if (!data?.mixer || !Array.isArray(data.clips)) return false;
+  if (!data) return false;
+  data.state = state;
+  if (!data.mixer || !Array.isArray(data.clips)) return false;
   const clip = resolveAnimationClip(data.clips, state);
   if (!clip) return false;
   let action = data.actions.get(clip);
@@ -135,6 +137,9 @@ export function updateInteriorNPCs(npcs, deltaSeconds) {
     const data = npc.userData;
     if (data.mixer) {
       data.mixer.update(dt);
+      data.elapsed = (data.elapsed ?? 0) + dt;
+      if (data.state === 'talk') npc.rotation.y = Math.sin(data.phase + data.elapsed * 1.4) * 0.08;
+      else npc.rotation.y = 0;
       continue;
     }
     const t = data.phase + dt * 1.2;

@@ -19,7 +19,7 @@ export class NPCManager {
     this.materials = COLORS.map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.88 }));
     this.population = new NPCPopulationSystem(options.quality ?? 'medium');
     this.schedule = new NPCScheduleSystem();
-    this.modelLibrary = new NPCModelLibrary(options.characterModel);
+    this.modelLibrary = options.modelLibrary ?? new NPCModelLibrary(options.characterModel);
     this.dialogueSystem = null;
     this.interiorManager = null;
     this.trafficManager = null;
@@ -40,6 +40,7 @@ export class NPCManager {
         modelLibrary: this.modelLibrary
       });
       this.pool.push(npc);
+      npc.originalRoute = route.map((point) => ({ x: point.x, z: point.z }));
       npc.root.visible = false;
     }
     WAITING.forEach((point, i) => {
@@ -57,9 +58,11 @@ export class NPCManager {
     this.debug = new NPCDebugOverlay(scene, options.uiRoot ?? globalThis.document?.querySelector?.('#game-root'));
     if (globalThis.location?.search?.includes('npcDebug=1')) this.debug.setEnabled(true);
     this.setQuality(this.quality);
-    this.modelLibrary.load().then(() => {
-      for (const npc of this.pool) this.modelLibrary.attach(npc);
-    }).catch((error) => console.warn('[NPCManager] GLB unavailable; articulated fallback models retained.', error));
+    if (options.loadModels !== false) {
+      this.modelLibrary.load().then(() => {
+        for (const npc of this.pool) this.modelLibrary.attach(npc);
+      }).catch((error) => console.warn('[NPCManager] GLB unavailable; articulated fallback models retained.', error));
+    }
     globalThis.addEventListener?.('keydown', (event) => {
       if (event.key === 'F3' && !event.repeat) this.debug.setEnabled(!this.debug.enabled);
     });
@@ -73,34 +76,169 @@ export class NPCManager {
     this.population.setLevel(level);
     this.quality = this.population.level;
     this.activeCount = this.population.getLimit();
+    const lodDistance = this.quality === 'low' ? 42 : this.quality === 'high' ? 105 : 72;
     this.pool.forEach((npc, index) => {
       npc.active = index < this.activeCount;
-      if (!npc.scheduleHidden) npc.root.visible = npc.active;
+      npc.lodDistance = lodDistance;
+      if (!npc.scheduleHidden && !this.busRiders.has(npc.npcId) && !npc._insideBuilding) npc.root.visible = npc.active;
     });
+  }
+
+  findWorkBuilding(npc) {
+    const buildings = this.interiorManager?.buildings ?? [];
+    if (!buildings.length) return null;
+    const preferred = ({
+      officeWorker: ['office'], student: ['office'], securityStaff: ['office', 'hotel'],
+      shopkeeper: ['shop'], restaurantWorker: ['restaurant'], deliveryWorker: ['shop', 'restaurant']
+    })[npc.npcType] ?? [];
+    const candidates = buildings.filter((building) => preferred.includes(building.type));
+    const list = candidates.length ? candidates : buildings;
+    return list.reduce((best, building) => {
+      const d = Math.hypot(building.entry.x - npc.root.position.x, building.entry.z - npc.root.position.z);
+      return !best || d < best.distance ? { building, distance: d } : best;
+    }, null)?.building ?? null;
+  }
+
+  findHomeBuilding(npc) {
+    const buildings = this.interiorManager?.buildings ?? [];
+    const candidates = buildings.filter((building) => building.type === 'apartment' || building.type === 'hotel');
+    return candidates.reduce((best, building) => {
+      const d = Math.hypot(building.entry.x - npc.root.position.x, building.entry.z - npc.root.position.z);
+      return !best || d < best.distance ? { building, distance: d } : best;
+    }, null)?.building ?? null;
   }
 
   updateSchedules(timeOfDay) {
     for (let i = 0; i < this.activeCount; i++) {
       const npc = this.pool[i];
       const result = this.schedule.resolve(npc.npcType, timeOfDay);
-      npc.dailySchedule = this.schedule.getSchedule(npc.npcType);
       npc.scheduleState = result.state;
-      npc.scheduleHidden = result.state === 'goingHome' && npc.npcType !== 'securityStaff';
-      if (this.busRiders.has(npc.npcId)) continue;
-      if (npc.scheduleHidden) {
-        npc.root.visible = false;
-        npc.setState('goingHome');
+      if (this.busRiders.has(npc.npcId) || npc._enteringBuilding || npc._exitingBuilding) continue;
+
+      if (result.state === 'goingHome') {
+        if (npc._insideBuilding && npc.destinationBuilding?.type !== 'apartment' && npc.destinationBuilding?.type !== 'hotel') {
+          const exit = npc.destinationBuilding?.entry;
+          if (exit) npc.root.position.set(exit.x + 1.4, 0, exit.z + 1.4);
+          npc.root.visible = true;
+          npc.scheduleHidden = false;
+          npc._insideBuilding = false;
+          npc._exitingBuilding = true;
+          npc.route = npc.originalRoute.map((point) => ({ ...point }));
+          npc.targetIndex = 0;
+          npc.setState('exitingBuilding', 0.85);
+          npc.currentLocation = 'Iş ýerinden çykýar';
+          continue;
+        }
+        if (npc._insideBuilding) {
+          npc.scheduleHidden = true;
+          npc.root.visible = false;
+          npc.setState('goingHome');
+          continue;
+        }
+        if (npc.commutingToHome) continue;
+        const home = this.findHomeBuilding(npc);
+        if (home) {
+          npc.destinationBuilding = home;
+          const path = this.navigation.findPath(npc.root.position, home.entry);
+          npc.route = [{ x: npc.root.position.x, z: npc.root.position.z }, ...path, { x: home.entry.x + 1.4, z: home.entry.z + 1.4 }];
+          npc.targetIndex = 1;
+          npc.commutingToHome = true;
+          npc.scheduleHidden = false;
+          npc.setState('walking');
+          npc.currentLocation = 'Öýe barýar';
+        } else {
+          npc.scheduleHidden = true;
+          npc.root.visible = false;
+          npc.setState('goingHome');
+        }
         continue;
       }
+
+      if (npc._insideBuilding && result.state === 'working') {
+        npc.scheduleHidden = true;
+        npc.root.visible = false;
+        npc.setState('working');
+        npc.currentLocation = npc.destinationBuilding?.name ?? 'Iş ýeri';
+        continue;
+      }
+
+      if (npc._insideBuilding && result.state !== 'working') {
+        const entry = npc.destinationBuilding?.entry;
+        if (entry) npc.root.position.set(entry.x + 1.4, 0, entry.z + 1.4);
+        npc.root.visible = true;
+        npc.scheduleHidden = false;
+        npc.route = npc.originalRoute.map((point) => ({ ...point }));
+        npc.targetIndex = 0;
+        npc._insideBuilding = false;
+        npc._exitingBuilding = true;
+        npc.setState('exitingBuilding', 0.85);
+        npc.currentLocation = 'Şäher köçesi';
+        continue;
+      }
+
+      if ((npc.commutingToWork && result.state !== 'working') || (npc.commutingToHome && result.state !== 'goingHome')) {
+        npc.commutingToWork = false;
+        npc.commutingToHome = false;
+        npc.destinationBuilding = null;
+        npc.route = npc.originalRoute.map((point) => ({ ...point }));
+        npc.targetIndex = 0;
+      }
+
+      npc.scheduleHidden = false;
+      if (result.state === 'working') {
+        if (npc.commutingToWork) continue;
+        const building = this.findWorkBuilding(npc);
+        if (building) {
+          npc.destinationBuilding = building;
+          const path = this.navigation.findPath(npc.root.position, building.entry);
+          npc.route = [
+            { x: npc.root.position.x, z: npc.root.position.z },
+            ...path,
+            { x: building.entry.x + 1.4, z: building.entry.z + 1.4 }
+          ];
+          npc.targetIndex = 1;
+          npc.commutingToWork = true;
+          npc.setState('walking');
+          npc.currentLocation = 'Iş ýerine barýar';
+        } else {
+          npc.setState('working');
+          npc.currentLocation = 'Iş ýeri';
+        }
+        continue;
+      }
+
       if (npc.state === 'goingHome' || npc.state === 'working' || npc.state === 'sitting' || npc.state === 'walking') {
         if (npc.state !== result.state) npc.setState(result.state);
       }
-      if (result.state === 'working' && npc.npcType === 'student') npc.currentLocation = 'Okuw merkezi';
-      else if (result.state === 'working') npc.currentLocation = 'Iş ýeri';
-      else if (result.state === 'sitting') npc.currentLocation = 'Seýilgäh';
+      if (result.state === 'sitting') npc.currentLocation = 'Seýilgäh';
       else if (result.state === 'walking') npc.currentLocation = 'Şäher köçesi';
+      else if (result.state === 'shopping') npc.currentLocation = 'Söwda merkezi';
     }
     this.syncInteriorSchedules(timeOfDay);
+  }
+
+  handleBuildingTransitions(npc) {
+    if ((npc.commutingToWork || npc.commutingToHome) && npc.destinationBuilding) {
+      const entry = npc.destinationBuilding.entry;
+      const distance = Math.hypot(entry.x + 1.4 - npc.root.position.x, entry.z + 1.4 - npc.root.position.z);
+      if (distance < 2.2) {
+        npc.commutingToWork = false;
+        npc.commutingToHome = false;
+        npc._enteringBuilding = true;
+        npc.setState('enteringBuilding', 0.85);
+      }
+    }
+    if (npc._enteringBuilding && npc.stateMachine.remaining <= 0) {
+      npc._enteringBuilding = false;
+      npc._insideBuilding = true;
+      npc.scheduleHidden = true;
+      npc.root.visible = false;
+      npc.currentLocation = npc.destinationBuilding?.name ?? 'Binanyň içinde';
+    }
+    if (npc._exitingBuilding && npc.stateMachine.remaining <= 0) {
+      npc._exitingBuilding = false;
+      npc.setState('walking');
+    }
   }
 
   syncInteriorSchedules(timeOfDay) {
@@ -142,6 +280,7 @@ export class NPCManager {
       npc._throttleElapsed = 0;
       try {
         npc.update(updateDt, this.navigation, this.trafficLights, playerPosition, this.elapsed, visible, vehicles);
+        this.handleBuildingTransitions(npc);
       } catch (error) {
         npc.setState('idle', 2);
         console.warn('[NPCManager] NPC update failed:', npc.npcId, error);

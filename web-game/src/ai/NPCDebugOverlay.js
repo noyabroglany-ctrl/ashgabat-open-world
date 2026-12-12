@@ -35,7 +35,7 @@ export class NPCDebugOverlay {
       'NPC DEBUG',
       'Active: ' + visible.length + ' / ' + npcs.filter((npc) => npc.active).length,
       'AI update: ' + (Number(metrics.updateMs) || 0).toFixed(2) + ' ms',
-      ...visible.slice(0, 20).map((npc) => npc.npcId + ' · ' + npc.state + ' · ' + (npc.destination?.name ?? 'route') + ' · ' + (npc.scheduleState ?? '—'))
+      ...visible.slice(0, 20).map((npc) => npc.npcId + ' · ' + npc.state + ' · ' + (npc.destination ? Math.round(npc.destination.x) + ',' + Math.round(npc.destination.z) : 'route') + ' · ' + (npc.scheduleState ?? '—') + ' · ' + (npc.dailySchedule ?? []).map((slot) => slot.start + '-' + slot.end + ':' + slot.state).join('/'))
     ].join('\n');
     for (const npc of visible) {
       let line = this.lines.get(npc.npcId);

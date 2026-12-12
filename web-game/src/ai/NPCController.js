@@ -106,11 +106,16 @@ export class NPCController {
     const distance = Math.hypot(this.root.position.x - playerPosition.x, this.root.position.z - playerPosition.z);
     if (distance > 135) { this.root.visible = false; return; }
     this.root.visible = true;
+    if (this.model) {
+      const distant = distance > (this.lodDistance ?? 72);
+      this.model.visible = !distant;
+      this.fallback.visible = distant;
+    }
     const expired = this.stateMachine.update(dt);
-    if (expired && ['talking', 'waiting', 'lookingAround', 'idle', 'turning', 'boardingBus', 'leavingBus'].includes(this.state)) {
+    if (expired && ['talking', 'waiting', 'lookingAround', 'idle', 'turning', 'boardingBus', 'leavingBus', 'enteringBuilding', 'exitingBuilding'].includes(this.state)) {
       this.setState('walking');
     }
-    const stationary = ['idle', 'waiting', 'sitting', 'standing', 'lookingAround', 'talking', 'working', 'shopping', 'boardingBus', 'goingHome'].includes(this.state);
+    const stationary = ['idle', 'waiting', 'sitting', 'standing', 'lookingAround', 'talking', 'working', 'shopping', 'boardingBus', 'enteringBuilding', 'exitingBuilding', 'goingHome'].includes(this.state);
     if (stationary) {
       this.animateFallback(timeSeconds);
       this.modelLibrary?.update(this, dt);

@@ -93,7 +93,7 @@ export class NPCModelLibrary {
     return true;
   }
 
-  update(npc, dt) { npc.mixer?.update(Math.max(0, Math.min(0.05, dt))); }
+  update(npc, dt) { if (npc.model?.visible) npc.mixer?.update(Math.max(0, Math.min(0.05, dt))); }
 
   dispose(npc) {
     npc.mixer?.stopAllAction();

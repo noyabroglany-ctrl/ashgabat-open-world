@@ -56,3 +56,5 @@ button { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
 .npc-dialogue-options button:disabled{opacity:.45}
 .npc-debug-panel{position:absolute;top:110px;right:10px;z-index:65;max-width:min(330px,70vw);max-height:45vh;overflow:hidden;padding:9px;border:1px solid rgba(69,224,177,.45);border-radius:8px;background:rgba(4,15,20,.88);color:#9ff4d6;font:10px/1.45 ui-monospace,monospace;white-space:pre-wrap;pointer-events:none}
 @media(max-height:430px){.npc-dialogue-panel{max-height:42vh;padding:9px}.npc-dialogue-text{margin:7px 0}.npc-dialogue-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.npc-dialogue-avatar{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid rgba(242,212,154,.55);border-radius:50%;background:linear-gradient(145deg,#456579,#243745);color:#f2d49a;font:700 17px system-ui}

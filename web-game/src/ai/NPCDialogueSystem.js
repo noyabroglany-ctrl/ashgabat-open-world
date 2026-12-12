@@ -92,6 +92,9 @@ export class NPCDialogueSystem {
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-modal', 'true');
     const header = document.createElement('header');
+    const avatar = document.createElement('div');
+    avatar.className = 'npc-dialogue-avatar';
+    avatar.textContent = data.name.slice(0, 1).toLocaleUpperCase();
     const identity = document.createElement('div');
     const name = document.createElement('strong');
     name.textContent = data.name;
@@ -101,7 +104,7 @@ export class NPCDialogueSystem {
     const close = document.createElement('button');
     close.type = 'button'; close.textContent = 'ÝAP';
     close.addEventListener('click', () => { this.close(); onClose(); });
-    header.append(identity, close);
+    header.append(avatar, identity, close);
     const text = document.createElement('p');
     text.className = 'npc-dialogue-text';
     text.textContent = data.text;
