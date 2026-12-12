@@ -22,6 +22,7 @@ export class MissionController {
   update(position, time = 0) {
     const mission = this.manager.active;
     if (mission) for (const objective of mission.objectives) {
+      if (this.manager.active?.id !== mission.id) break;
       if (objective.type === 'ReachLocation' && objectiveReached(objective, position)) this.record('ReachLocation', { objectiveId: objective.id });
       if (objective.type === 'DriveToLocation' && objectiveReached(objective, position) && position?.inVehicle) this.record('DriveToLocation', { objectiveId: objective.id });
       if (objective.type === 'VisitMultipleLocations') for (const [index, location] of (objective.locations ?? []).entries()) {
@@ -30,7 +31,8 @@ export class MissionController {
       }
       if (objective.type === 'WaitUntilTime' && Number.isFinite(objective.hour) && time >= objective.hour) this.record('WaitUntilTime', { objectiveId: objective.id });
     }
-    const targets = (mission?.objectives ?? []).flatMap((item) => [item.location, ...(item.locations ?? [])].filter(Boolean));
+    const currentMission = this.manager.active;
+    const targets = (currentMission?.objectives ?? []).flatMap((item) => [item.location, ...(item.locations ?? [])].filter(Boolean));
     this.ui.setDistance(targets.length && position ? Math.min(...targets.map((point) => Math.hypot(position.x - point.x, position.z - point.z))) : NaN);
     this.markers.update(time); this.ui.render();
   }
