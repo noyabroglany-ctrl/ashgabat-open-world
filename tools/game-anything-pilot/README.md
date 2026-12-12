@@ -19,7 +19,7 @@ The pilot explicitly sets `claims.knowledge` and `claims.agents` to false. It do
 
 ## Run in GitHub Actions
 
-The `Game-Anything isolated pilot` workflow runs on this branch when files in this directory or its workflow change. It installs the pinned CLI, records `ga doctor`, runs the Node tests, generates the matching browser kernel and runs the Game-Anything controls verification. Reports are uploaded as a workflow artifact.
+The `Game-Anything isolated pilot` workflow runs on this branch when files in this directory or its workflow change. It installs the pinned CLI, records `ga doctor`, runs the Node tests, generates the matching browser kernel and runs the Game-Anything launch, render, real-input and controls verification suites. Reports are uploaded as a workflow artifact.
 
 ## Run locally
 
@@ -33,7 +33,7 @@ Requirements: Node.js 20.10+ and a working Chromium installation.
 node --test tools/game-anything-pilot/tests/mission-rules.test.mjs
 node /path/to/Game-Anything/harness/agent-api/js/build-browser-kernel.mjs --write tools/game-anything-pilot
 node /path/to/Game-Anything/harness/cli/ga.mjs doctor
-node /path/to/Game-Anything/harness/cli/ga.mjs verify tools/game-anything-pilot --only controls
+node /path/to/Game-Anything/harness/cli/ga.mjs verify tools/game-anything-pilot --only launch,render,input,controls
 ```
 
 No production source, Android package, or live-game API is changed by this pilot.
