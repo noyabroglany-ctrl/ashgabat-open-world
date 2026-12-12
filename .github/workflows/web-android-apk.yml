@@ -2,7 +2,7 @@ name: Build Ashgabat Open World Android APK
 
 on:
   push:
-    branches: [ "web-game-threejs" ]
+    branches: [ "web-game-threejs", "game-anything-threejs-adapter" ]
     paths:
       - "web-game/**"
       - ".github/workflows/web-android-apk.yml"
