@@ -3,7 +3,7 @@ export class MissionUI {
     this.root = root; this.manager = manager; this.callbacks = callbacks; this.lastKey = '';
     if (!root || !globalThis.document) return;
     this.panel = document.createElement('section'); this.panel.className = 'mission-stage7-panel'; this.panel.hidden = true; this.panel.setAttribute('aria-label','Wezipeler');
-    this.panel.innerHTML = '<header><div><small class="mission-kicker">AŞGABAT · STORY MODE</small><strong data-title>Wezipeler</strong></div><button type="button" data-close>ÝAP</button></header><p data-briefing></p><p data-description></p><div data-objectives></div><div data-sidequests></div><p data-rewards></p><footer><button type="button" data-pause>PAUZA</button><button type="button" data-abandon>TAŞLA</button></footer><p data-reward aria-live="polite"></p>';
+    this.panel.innerHTML = '<header><div><small class="mission-kicker">AŞGABAT · STORY MODE</small><strong data-title>Wezipeler</strong></div><button type="button" data-close>ÝAP</button></header><p data-briefing></p><p data-description></p><p data-distance></p><div data-objectives></div><div data-sidequests></div><p data-rewards></p><footer><button type="button" data-pause>PAUZA</button><button type="button" data-abandon>TAŞLA</button></footer><p data-reward aria-live="polite"></p>';
     root.append(this.panel);
     this.panel.querySelector('[data-close]').addEventListener('click', () => { this.panel.hidden = true; });
     this.panel.querySelector('[data-pause]').addEventListener('click', () => { if (manager.pause()) this.render(); else if (manager.resume()) this.render(); });
@@ -33,6 +33,7 @@ export class MissionUI {
     this.panel.querySelector('[data-pause]').disabled = !status;
     this.panel.querySelector('[data-abandon]').disabled = !status;
   }
+  setDistance(distance) { if (this.panel) this.panel.querySelector('[data-distance]').textContent = Number.isFinite(distance) ? 'Iň ýakyn maksat: ' + Math.round(distance) + ' m' : ''; }
   notify(text) { if (this.panel) this.panel.querySelector('[data-reward]').textContent = text; }
   dispose() { this.panel?.remove(); this.button?.remove(); }
 }
