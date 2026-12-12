@@ -5,17 +5,37 @@ const params = new URLSearchParams(window.location.search);
 const seed = Number(params.get("seed")) || 1;
 
 const elements = {
-  actions: document.getElementById("actions"),
   objectiveTitle: document.getElementById("objective-title"),
   objectiveDescription: document.getElementById("objective-description"),
   feedback: document.getElementById("feedback"),
   progressValue: document.getElementById("progress-value"),
   turnCounter: document.getElementById("turn-counter"),
   playerMarker: document.getElementById("player-marker"),
-  landmark: document.querySelector(".landmark"),
-  resident: document.querySelector(".resident"),
-  building: document.querySelector(".building")
+  completeNote: document.getElementById("complete-note"),
+  landmark: document.getElementById("landmark"),
+  resident: document.getElementById("resident"),
+  building: document.getElementById("building")
 };
+
+const worldActions = [
+  { id: "reach-landmark", element: elements.landmark },
+  { id: "speak-to-resident", element: elements.resident },
+  { id: "enter-building", element: elements.building }
+];
+
+function activateWorldAction(element) {
+  const actionId = element.dataset.gaAction;
+  if (actionId) window.__GA__.step(actionId);
+}
+
+for (const { element } of worldActions) {
+  element.addEventListener("click", () => activateWorldAction(element));
+  element.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    activateWorldAction(element);
+  });
+}
 
 function render() {
   const state = kernel.S;
@@ -24,38 +44,33 @@ function render() {
 
   elements.objectiveTitle.textContent = complete ? "Mission complete" : current.title;
   elements.objectiveDescription.textContent = complete
-    ? "The isolated mission sequence has reached its terminal state."
+    ? "All three mission objectives are complete."
     : current.description;
   elements.feedback.textContent = state.feedback;
   elements.progressValue.textContent = state.stage + " / " + MISSION_STEPS.length;
   elements.turnCounter.textContent = "Turn " + state.turn;
 
-  elements.landmark.classList.toggle("completed", state.completed.includes("reach-landmark"));
-  elements.resident.classList.toggle("completed", state.completed.includes("speak-to-resident"));
-  elements.building.classList.toggle("completed", state.completed.includes("enter-building"));
+  const positions = [150, 500, 870];
+  elements.playerMarker.setAttribute(
+    "transform",
+    "translate(" + positions[Math.min(state.stage, 2)] + " 410)"
+  );
+  elements.completeNote.setAttribute("visibility", complete ? "visible" : "hidden");
 
-  const positions = ["8%", "50%", "88%"];
-  elements.playerMarker.style.left = positions[Math.min(state.stage, 2)];
-  elements.playerMarker.classList.toggle("finished", complete);
-
-  elements.actions.replaceChildren();
-  const actions = window.__GA__?.legalActions?.() ?? [];
-  for (const action of actions) {
-    if (action.idle) continue;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "mission-action";
-    button.dataset.gaAction = action.id;
-    button.textContent = action.label;
-    button.addEventListener("click", () => window.__GA__.step(action.id));
-    elements.actions.append(button);
-  }
-
-  if (complete) {
-    const note = document.createElement("p");
-    note.className = "complete-note";
-    note.textContent = "Verified mission sequence: 3 of 3 objectives.";
-    elements.actions.append(note);
+  const available = kernel.api.legalActions().filter((action) => !action.idle);
+  for (const { id, element } of worldActions) {
+    const action = available.find((item) => item.id === id);
+    if (action) {
+      element.dataset.gaAction = action.id;
+      element.setAttribute("aria-label", action.label);
+      element.setAttribute("aria-disabled", "false");
+      element.classList.add("available");
+    } else {
+      delete element.dataset.gaAction;
+      element.setAttribute("aria-disabled", "true");
+      element.classList.remove("available");
+    }
+    element.classList.toggle("completed", state.completed.includes(id));
   }
 }
 
@@ -64,8 +79,7 @@ kernel.api.reset(seed);
 window.__GA__ = kernel.api;
 render();
 
-// Game-Anything's declared idle time input must advance the serializable state.
-// The turn counter makes this progression observable to both the player and verifier.
+// Advance the declared idle time action only during active play; pause and ready stay still.
 window.setInterval(() => {
   if (document.documentElement.dataset.gaState !== "playing") return;
   if (window.__GA__.status() !== "playing") return;
