@@ -1,14 +1,15 @@
 import {Wallet} from './Wallet.js';
 import {TransactionManager} from './TransactionManager.js';
 import {EconomyValidator} from './EconomyValidator.js';
+import {PriceRegistry} from './PriceRegistry.js';
 export class EconomyManager {
-  constructor({initialBalance=250,transactionLimit=200,clock=()=>Date.now()}={}){this.wallet=new Wallet(initialBalance);this.transactions=new TransactionManager({limit:transactionLimit,clock});this.clock=clock;this.transactionLimit=transactionLimit;this.owned=[];}
+  constructor({initialBalance=250,transactionLimit=200,clock=()=>Date.now()}={}){this.wallet=new Wallet(initialBalance);this.transactions=new TransactionManager({limit:transactionLimit,clock});this.clock=clock;this.transactionLimit=transactionLimit;this.owned=[];this.prices=new PriceRegistry();}
   get balance(){return this.wallet.balance;}
   set balance(value){if(!EconomyValidator.balance(value)||value===this.balance)return;const d=value-this.balance;this.apply('legacy_adjustment',Math.abs(d),d>0?'credit':'debit','Köne dükan ulgamynyň balans sazlamasy');}
   apply(type,amount,direction,description='',transactionId=null){if(!EconomyValidator.amount(amount))return false;const before=this.balance,after=direction==='credit'?before+amount:before-amount;if(!EconomyValidator.balance(after))return false;const tx=this.transactions.create(type,amount,before,after,description,transactionId);if(!this.transactions.canRecord(tx))return false;if(!this.wallet.setBalance(after))return false;if(!this.transactions.record(tx)){this.wallet.setBalance(before);return false;}return {...tx};}
   add(amount,description='Oýun içindäki girdeji',options={}){return this.apply(options.type??'credit',amount,'credit',description,options.transactionId??null);}
   remove(amount,description='Oýun içindäki çykdajy',options={}){return this.apply(options.type??'debit',amount,'debit',description,options.transactionId??null);}
-  purchase(id,price,options={}){if(typeof id!=='string'||!id.trim())return false;return this.remove(price,options.description??(id+' satyn alyndy'),{...options,type:'purchase'});}
+  purchase(id,price=this.prices.get(id),options={}){if(typeof id!=='string'||!id.trim()||!Number.isSafeInteger(price)||price<=0)return false;return this.remove(price,options.description??(id+' satyn alyndy'),{...options,type:'purchase'});}
   sell(id,amount,options={}){if(typeof id!=='string'||!id.trim())return false;return this.add(amount,options.description??(id+' satyldy'),{...options,type:'sale'});}
   getBalance(){return this.balance;}
   getHistory(limit=this.transactions.limit){return this.transactions.history.slice(-Math.max(0,limit)).reverse().map(x=>({...x}));}

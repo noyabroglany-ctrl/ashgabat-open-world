@@ -24,7 +24,8 @@ export class ShopSystem {
   purchase(itemId, economy) {
     const item = this.getItem(itemId);
     if (!item || !economy || !this.canPurchase(itemId, economy.balance)) return false;
-    economy.balance -= item.price;
+    if (typeof economy.purchase === 'function') { if (!economy.purchase(itemId, item.price)) return false; }
+    else economy.balance -= item.price;
     this.inventory[itemId] += 1;
     return { id: item.id, name: item.name, price: item.price, quantity: this.inventory[itemId], balance: economy.balance };
   }
