@@ -30,6 +30,8 @@ export class MissionController {
       }
       if (objective.type === 'WaitUntilTime' && Number.isFinite(objective.hour) && time >= objective.hour) this.record('WaitUntilTime', { objectiveId: objective.id });
     }
+    const targets = (mission?.objectives ?? []).flatMap((item) => [item.location, ...(item.locations ?? [])].filter(Boolean));
+    this.ui.setDistance(targets.length && position ? Math.min(...targets.map((point) => Math.hypot(position.x - point.x, position.z - point.z))) : NaN);
     this.markers.update(time); this.ui.render();
   }
   refreshMarker() {
