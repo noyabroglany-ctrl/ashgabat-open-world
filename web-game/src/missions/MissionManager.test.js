@@ -45,3 +45,15 @@ test('repeatable mission progress resets after completion', () => {
   const manager = new MissionManager(repeat); manager.start('repeat'); manager.record('TakePhoto');
   assert.equal(manager.states.repeat, 'Available'); manager.start('repeat'); assert.equal(manager.progress.repeat.values.x, 0);
 });
+
+test('parallel objectives may progress while an earlier sequential objective is pending', () => {
+  const progress = new MissionProgress({ id: 'parallel', title: 'Parallel', objectives: [
+    { id: 'first', type: 'TalkToNPC', target: 1 },
+    { id: 'optional', type: 'TakePhoto', target: 1, parallel: true },
+    { id: 'last', type: 'EnterBuilding', target: 1 }
+  ] });
+  assert.equal(progress.record('TakePhoto'), true);
+  assert.equal(progress.record('EnterBuilding'), false);
+  assert.equal(progress.record('TalkToNPC'), true);
+  assert.equal(progress.record('EnterBuilding'), true);
+});
