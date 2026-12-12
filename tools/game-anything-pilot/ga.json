@@ -12,7 +12,10 @@
     "knowledge": false,
     "agents": false
   },
-  "platforms": ["desktop", "phone"],
+  "platforms": [
+    "desktop",
+    "phone"
+  ],
   "orientation": "any",
   "viewport": {
     "width": 1280,
@@ -23,5 +26,7 @@
   },
   "notext": {
     "endings": "single"
-  }
+  },
+  "genre": "mission adventure",
+  "minutes": 3
 }
