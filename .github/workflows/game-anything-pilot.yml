@@ -1,0 +1,74 @@
+name: Game-Anything isolated pilot
+
+on:
+  push:
+    branches: ["game-anything-pilot"]
+    paths:
+      - "tools/game-anything-pilot/**"
+      - ".github/workflows/game-anything-pilot.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout Ashgabat pilot branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Checkout pinned Game-Anything source
+        uses: actions/checkout@v4
+        with:
+          repository: HKUDS/Game-Anything
+          ref: 3ea5ffcea0e3a1b1c567d452efad6d3ba6def7cc
+          path: .ga-source
+
+      - name: Install pinned Game-Anything dependencies
+        working-directory: .ga-source
+        run: npm ci
+
+      - name: Record Game-Anything doctor diagnostics
+        working-directory: .ga-source
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          set +e
+          node harness/cli/ga.mjs doctor > "$GITHUB_WORKSPACE/artifacts/doctor.log" 2>&1
+          status=$?
+          echo "$status" > "$GITHUB_WORKSPACE/artifacts/doctor.exit"
+          cat "$GITHUB_WORKSPACE/artifacts/doctor.log"
+          exit 0
+
+      - name: Install Chromium for browser verification
+        working-directory: .ga-source
+        run: npx playwright install --with-deps chromium
+
+      - name: Generate browser kernel from pinned source
+        run: node .ga-source/harness/agent-api/js/build-browser-kernel.mjs --write tools/game-anything-pilot
+
+      - name: Test mission rules
+        run: node --test tools/game-anything-pilot/tests/mission-rules.test.mjs
+
+      - name: Verify Game-Anything controls
+        working-directory: .ga-source
+        run: |
+          set -o pipefail
+          node harness/cli/ga.mjs verify "$GITHUB_WORKSPACE/tools/game-anything-pilot" --only controls 2>&1 | tee "$GITHUB_WORKSPACE/artifacts/verify.log"
+
+      - name: Upload pilot verification reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-anything-pilot-reports
+          path: |
+            tools/game-anything-pilot/qa/**
+            artifacts/**
+          if-no-files-found: warn
+          retention-days: 14
