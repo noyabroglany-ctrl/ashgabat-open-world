@@ -42,7 +42,7 @@ export class MissionManager {
   status() {
     const mission = this.active; if (!mission) return null;
     const progress = this.progress[mission.id];
-    return { id: mission.id, title: mission.title, description: mission.description, chapter: mission.chapter ?? null, state: this.states[mission.id], objectives: mission.objectives.map((item) => ({ ...item, current: progress.values[item.id], complete: progress.values[item.id] >= item.target })) };
+    return { id: mission.id, title: mission.title, description: mission.description, briefing: mission.briefing ?? '', rewards: mission.rewards ?? {}, sideQuest: Boolean(mission.sideQuest), chapter: mission.chapter ?? null, state: this.states[mission.id], objectives: mission.objectives.map((item) => ({ ...item, current: progress.values[item.id], complete: progress.values[item.id] >= item.target })) };
   }
   snapshot() { return { version: 1, states: { ...this.states }, progress: Object.fromEntries(Object.entries(this.progress).map(([id, value]) => [id, value.snapshot()])), activeId: this.activeId, completed: [...this.completed], rewards: this.rewards.snapshot() }; }
   restore(snapshot) {
