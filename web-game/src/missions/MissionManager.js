@@ -35,7 +35,7 @@ export class MissionManager {
     this.states[id] = 'Completed'; this.completed.push(id);
     const reward = this.rewards.grant(mission.rewards, economy);
     for (const unlocked of mission.unlocks ?? []) if (this.states[unlocked] === 'Locked') this.states[unlocked] = 'Available';
-    if (mission.repeatable) this.states[id] = 'Available';
+    if (mission.repeatable) { this.states[id] = 'Available'; this.progress[id] = new MissionProgress(mission); }
     if (this.activeId === id) this.activeId = null;
     this.onComplete({ mission, reward }); return true;
   }
@@ -46,10 +46,11 @@ export class MissionManager {
   }
   snapshot() { return { version: 1, states: { ...this.states }, progress: Object.fromEntries(Object.entries(this.progress).map(([id, value]) => [id, value.snapshot()])), activeId: this.activeId, completed: [...this.completed], rewards: this.rewards.snapshot() }; }
   restore(snapshot) {
-    if (!MissionValidator.validateSnapshot(snapshot, this.definitions) || (snapshot.activeId !== null && !this.byId.has(snapshot.activeId)) || !Array.isArray(snapshot.completed) || snapshot.completed.some((id) => !this.byId.has(id))) return false;
+    if (!MissionValidator.validateSnapshot(snapshot, this.definitions) || (snapshot.activeId !== null && !this.byId.has(snapshot.activeId)) || !Array.isArray(snapshot.completed) || snapshot.completed.some((id) => !this.byId.has(id)) || !snapshot.rewards) return false;
+    const previous = this.snapshot();
     for (const [id, state] of Object.entries(snapshot.states)) this.states[id] = state;
-    for (const [id, values] of Object.entries(snapshot.progress)) if (!this.progress[id].restore(values)) return false;
-    if (!this.rewards.restore(snapshot.rewards)) return false;
+    for (const [id, values] of Object.entries(snapshot.progress)) if (!this.progress[id].restore(values)) { this.restore(previous); return false; }
+    if (!this.rewards.restore(snapshot.rewards)) { this.restore(previous); return false; }
     this.activeId = snapshot.activeId; this.completed = [...new Set(snapshot.completed)]; return true;
   }
 }
