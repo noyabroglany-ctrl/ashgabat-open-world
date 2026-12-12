@@ -58,3 +58,17 @@ button { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
 @media(max-height:430px){.npc-dialogue-panel{max-height:42vh;padding:9px}.npc-dialogue-text{margin:7px 0}.npc-dialogue-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .npc-dialogue-avatar{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid rgba(242,212,154,.55);border-radius:50%;background:linear-gradient(145deg,#456579,#243745);color:#f2d49a;font:700 17px system-ui}
+
+/* Stage 7: compact landscape mission UI; updates only when mission data changes. */
+.mission-stage7-toggle{position:absolute;right:12px;top:78px;z-index:32;padding:8px 11px;border:1px solid rgba(121,215,255,.5);border-radius:8px;background:rgba(9,28,40,.9);color:#eaf8ff;font:700 10px system-ui;touch-action:manipulation}
+.mission-stage7-panel{position:absolute;right:12px;top:116px;z-index:45;width:min(340px,calc(100vw - 24px));max-height:58vh;overflow:auto;padding:12px;border:1px solid rgba(121,215,255,.42);border-radius:12px;background:rgba(5,17,27,.96);color:#f2f6f8;font:500 12px/1.45 system-ui;pointer-events:auto;box-shadow:0 12px 36px rgba(0,0,0,.4)}
+.mission-stage7-panel[hidden]{display:none}
+.mission-stage7-panel header,.mission-stage7-panel footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mission-stage7-panel header strong{display:block;font-size:15px;color:#f2d49a}
+.mission-stage7-panel .mission-kicker{font-size:9px;letter-spacing:.12em;color:#79d7ff}
+.mission-stage7-panel p{margin:8px 0;color:#d7e1e7}
+.mission-stage7-panel [data-objectives] p{padding:6px 8px;border-radius:6px;background:rgba(255,255,255,.06)}
+.mission-stage7-panel [data-objectives] .is-complete{color:#9be6bb}
+.mission-stage7-panel button{padding:7px 9px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:#29475a;color:#fff;font:700 10px system-ui;touch-action:manipulation}
+.mission-stage7-panel button:disabled{opacity:.4}
+@media(max-height:430px){.mission-stage7-panel{top:88px;max-height:62vh;padding:8px}.mission-stage7-toggle{top:58px}}
