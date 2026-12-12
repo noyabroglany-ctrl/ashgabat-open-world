@@ -5,6 +5,7 @@ export class MissionProgress {
     let changed = false;
     for (const objective of this.definition.objectives) {
       if (objective.type !== type || this.values[objective.id] >= objective.target) continue;
+      if (payload.objectiveId && payload.objectiveId !== objective.id) continue;
       if (objective.npcId && objective.npcId !== payload.npcId) continue;
       if (objective.vehicle && objective.vehicle !== payload.vehicle) continue;
       if (objective.interaction && objective.interaction !== payload.interaction) continue;
