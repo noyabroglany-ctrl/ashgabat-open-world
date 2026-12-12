@@ -3,8 +3,10 @@ export class MissionProgress {
   record(type, payload = {}, amount = 1) {
     if (!Number.isFinite(amount) || amount <= 0) return false;
     let changed = false;
-    for (const objective of this.definition.objectives) {
+    for (const [index, objective] of this.definition.objectives.entries()) {
       if (objective.type !== type || this.values[objective.id] >= objective.target) continue;
+      const blockedBySequence = this.definition.objectives.slice(0, index).some((previous) => !previous.parallel && this.values[previous.id] < previous.target);
+      if (blockedBySequence && !objective.parallel) continue;
       if (payload.objectiveId && payload.objectiveId !== objective.id) continue;
       if (objective.npcId && objective.npcId !== payload.npcId) continue;
       if (objective.vehicle && objective.vehicle !== payload.vehicle) continue;
