@@ -14,7 +14,7 @@ permissions:
 jobs:
   verify-pilot:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Checkout Ashgabat pilot branch
         uses: actions/checkout@v4
@@ -35,20 +35,24 @@ jobs:
         working-directory: .ga-source
         run: npm ci
 
-      - name: Record Game-Anything doctor diagnostics
+      - name: Install Chromium for browser verification
         working-directory: .ga-source
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Game-Anything into an isolated workspace
+        working-directory: .ga-source
+        run: bash scripts/install.sh "$GITHUB_WORKSPACE/.ga-workspace"
+
+      - name: Record Game-Anything doctor diagnostics
+        working-directory: .ga-workspace
         run: |
           mkdir -p "$GITHUB_WORKSPACE/artifacts"
           set +e
-          node harness/cli/ga.mjs doctor > "$GITHUB_WORKSPACE/artifacts/doctor.log" 2>&1
+          npx --no-install ga doctor --require-browser > "$GITHUB_WORKSPACE/artifacts/doctor.log" 2>&1
           status=$?
           echo "$status" > "$GITHUB_WORKSPACE/artifacts/doctor.exit"
           cat "$GITHUB_WORKSPACE/artifacts/doctor.log"
           exit 0
-
-      - name: Install Chromium for browser verification
-        working-directory: .ga-source
-        run: npx playwright install --with-deps chromium
 
       - name: Generate browser kernel from pinned source
         run: node .ga-source/harness/agent-api/js/build-browser-kernel.mjs --write tools/game-anything-pilot
