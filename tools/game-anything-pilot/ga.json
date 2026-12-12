@@ -1,0 +1,27 @@
+{
+  "id": "ashgabat-mission-pilot",
+  "title": "Ashgabat Mission Pilot",
+  "subtitle": "A small deterministic mission-flow experiment.",
+  "version": "0.1.0",
+  "entry": "game/index.html",
+  "engine": "plain",
+  "presentation": "dom",
+  "domain": "Mission progression in an original Ashgabat-inspired city setting.",
+  "knowledgeGoal": "Complete a short sequence of location and interaction objectives.",
+  "claims": {
+    "knowledge": false,
+    "agents": false
+  },
+  "platforms": ["desktop", "phone"],
+  "orientation": "any",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "world": {
+    "layout": "spatial"
+  },
+  "notext": {
+    "endings": "single"
+  }
+}
