@@ -68,7 +68,7 @@ jobs:
           set -o pipefail
           node harness/cli/ga.mjs verify "$GITHUB_WORKSPACE/tools/game-anything-pilot" --evidence-dir "$GITHUB_WORKSPACE/artifacts/ga-evidence" --only launch,render,input,controls 2>&1 | tee "$GITHUB_WORKSPACE/artifacts/verify.log"
 
-      - name: Verify determinism, restart, readability, onboarding and world
+      - name: Verify restart, readability, onboarding and world
         working-directory: .ga-source
         run: |
           set -o pipefail
