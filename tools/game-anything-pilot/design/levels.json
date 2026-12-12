@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "reach-landmark",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "newConcepts": ["map-navigation", "landmark-selection"]
+    },
+    {
+      "id": "speak-to-resident",
+      "kind": "practice",
+      "intendedDifficulty": 2,
+      "newConcepts": ["character-interaction"]
+    },
+    {
+      "id": "enter-building",
+      "kind": "apply",
+      "intendedDifficulty": 2,
+      "newConcepts": ["location-entry"]
+    }
+  ]
+}
