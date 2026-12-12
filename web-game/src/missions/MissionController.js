@@ -37,6 +37,7 @@ export class MissionController {
     for (const objective of mission.objectives) if (objective.location) this.markers.set(mission.id + ':' + objective.id, objective.location);
     for (const objective of mission.objectives) for (const [index, location] of (objective.locations ?? []).entries()) this.markers.set(mission.id + ':' + objective.id + ':' + index, location);
   }
+  getMarkerPoints() { const points = []; for (const objective of this.manager.active?.objectives ?? []) { if (objective.location) points.push(objective.location); for (const location of objective.locations ?? []) points.push(location); } return points; }
   snapshot() { return this.manager.snapshot(); }
   restore(snapshot) { const ok = this.manager.restore(snapshot); if (ok) { this.visited = new Set(); this.refreshMarker(); this.ui.render(); } return ok; }
   dispose() { this.markers.dispose(); this.ui.dispose(); }
