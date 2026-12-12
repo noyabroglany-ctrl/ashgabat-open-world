@@ -11,6 +11,7 @@ export class MissionController {
     this.visited = new Set();
     this.manager = new MissionManager(definitions, {
       onComplete: ({ mission, reward }) => {
+        this.clearVisitedForMission(mission.id);
         if (reward.money && this.economy?.add) this.economy.add(reward.money);
         this.ui?.notify('Wezipe tamamlandy · +' + reward.money + ' TMT · +' + reward.xp + ' XP');
         this.onChange({ type: 'complete', mission, reward });
@@ -53,6 +54,11 @@ export class MissionController {
     return missionId + ':' + objectiveId + ':' + index;
   }
 
+  clearVisitedForMission(missionId) {
+    const prefix = missionId + ':';
+    for (const key of this.visited) if (key.startsWith(prefix)) this.visited.delete(key);
+  }
+
   isObjectiveComplete(mission, objective) {
     return (this.manager.progress[mission.id]?.values[objective.id] ?? 0) >= objective.target;
   }
@@ -89,8 +95,9 @@ export class MissionController {
             if (this.manager.active?.id !== mission.id) break;
             const key = this.locationKey(mission.id, objective.id, index);
             if (this.visited.has(key) || !objectiveReached({ location, radius: location.radius }, position)) continue;
-            if (this.record('VisitMultipleLocations', { objectiveId: objective.id })) {
-              this.visited.add(key);
+            this.visited.add(key);
+            if (!this.record('VisitMultipleLocations', { objectiveId: objective.id })) {
+              this.visited.delete(key);
             }
           }
         } else if (objective.type === 'WaitUntilTime' && Number.isFinite(objective.hour) && time >= objective.hour) {
