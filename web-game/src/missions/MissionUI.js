@@ -25,7 +25,7 @@ export class MissionUI {
     const sidequests = this.panel.querySelector('[data-sidequests]'); sidequests.replaceChildren();
     const available = this.manager.definitions.filter((item) => item.sideQuest && ['Available','Offered'].includes(this.manager.states[item.id]));
     for (const quest of available) {
-      const button = document.createElement('button'); button.type = 'button'; button.className = 'mission-sidequest'; button.textContent = 'Goşmaça: ' + quest.title;
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'mission-sidequest'; button.textContent = 'Goşmaça: ' + quest.title; button.disabled = Boolean(status);
       button.addEventListener('click', () => { if (this.callbacks.startMission?.(quest.id)) this.render(); });
       sidequests.append(button);
     }
