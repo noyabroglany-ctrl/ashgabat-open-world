@@ -5,6 +5,8 @@ on:
     branches: ["game-anything-pilot"]
     paths:
       - "tools/game-anything-pilot/**"
+      - "tools/game-anything-pilot-tests/**"
+      - "docs/specs/2026-12-12-game-anything-pilot-README.md"
       - ".github/workflows/game-anything-pilot.yml"
   workflow_dispatch:
 
@@ -58,13 +60,13 @@ jobs:
         run: node .ga-source/harness/agent-api/js/build-browser-kernel.mjs --write tools/game-anything-pilot
 
       - name: Test mission rules
-        run: node --test tools/game-anything-pilot/tests/mission-rules.test.mjs
+        run: node --test tools/game-anything-pilot-tests/mission-rules.test.mjs
 
       - name: Verify Game-Anything controls
         working-directory: .ga-source
         run: |
           set -o pipefail
-          node harness/cli/ga.mjs verify "$GITHUB_WORKSPACE/tools/game-anything-pilot" --only launch,render,input,controls 2>&1 | tee "$GITHUB_WORKSPACE/artifacts/verify.log"
+          node harness/cli/ga.mjs verify "$GITHUB_WORKSPACE/tools/game-anything-pilot" --evidence-dir "$GITHUB_WORKSPACE/artifacts/ga-evidence" --only launch,render,input,controls 2>&1 | tee "$GITHUB_WORKSPACE/artifacts/verify.log"
 
       - name: Upload pilot verification reports
         if: always()
@@ -72,7 +74,6 @@ jobs:
         with:
           name: game-anything-pilot-reports
           path: |
-            tools/game-anything-pilot/qa/**
             artifacts/**
           if-no-files-found: warn
           retention-days: 14
