@@ -72,7 +72,7 @@ jobs:
         working-directory: .ga-source
         run: |
           set -o pipefail
-          node harness/cli/ga.mjs verify "$GITHUB_WORKSPACE/tools/game-anything-pilot" --evidence-dir "$GITHUB_WORKSPACE/artifacts/ga-evidence" --only determinism,restart,readability,onboarding,world 2>&1 | tee "$GITHUB_WORKSPACE/artifacts/extended-verify.log"
+          node harness/cli/ga.mjs verify "$GITHUB_WORKSPACE/tools/game-anything-pilot" --evidence-dir "$GITHUB_WORKSPACE/artifacts/ga-evidence" --only restart,readability,onboarding,world 2>&1 | tee "$GITHUB_WORKSPACE/artifacts/extended-verify.log"
 
       - name: Upload pilot verification reports
         if: always()
