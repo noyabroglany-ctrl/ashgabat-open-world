@@ -19,6 +19,7 @@ import { MiniMap } from './ui/MiniMap.js';
 import { VehicleHUD } from './ui/VehicleHUD.js';
 import { InteriorManager } from './interiors/InteriorManager.js';
 import { MissionEngine } from './progression/MissionEngine.js';
+import { MissionController } from './missions/MissionController.js';
 import { EconomySystem } from './progression/EconomySystem.js';
 import { ShopSystem } from './progression/ShopSystem.js';
 import { SurvivalSystem } from './progression/SurvivalSystem.js';
@@ -87,6 +88,7 @@ const missions=new MissionEngine([
  {id:'visit-building',title:'Bir binanyň içine gir',reward:120,objectives:[{id:'visit',type:'visit',target:1}]},
  {id:'ride-bus',title:'Awtobusda ýolagçy bol',reward:100,objectives:[{id:'bus',type:'bus',target:1}]}
 ]);
+const missionController=new MissionController({root,scene,economy,onChange:({mission,reward})=>{message.textContent='Täze hekaýa: '+mission.title+' · +'+reward.money+' TMT, +'+reward.xp+' XP';updateProgressHUD?.();}});
 const navigation=new NavigationSystem(markers.map((marker,index)=>({id:'marker-'+index,name:'Nyşan '+(index+1),x:marker.position.x,z:marker.position.z})));
 let ownedItems=[];
 function updateProgressHUD(){
@@ -107,16 +109,19 @@ function updateProgressHUD(){
 function applyMissionProgress(type,amount=1){
  const before=missions.claimedRewards();
  missions.record(type,amount);
+ const stage7Types={collect:['CollectObject',{}],talk:['TalkToNPC',{}],purchase:['CompleteInteraction',{interaction:'purchase'}],visit:['EnterBuilding',{}],bus:['BoardVehicle',{vehicle:'bus'}]};
+ const stage7=stage7Types[type];if(stage7)missionController.record(stage7[0],stage7[1],amount);
  const reward=missions.claimedRewards()-before;
  if(reward>0){economy.add(reward);message.textContent='Wezipe sylagy: +'+reward+' TMT';}
  updateProgressHUD();
 }
 function captureSave(){
- return {player:{x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y},found,collectedMarkers:[...collectedMarkers],economy:economy.serialize(),shop:shop.serialize(),survival:survival.serialize(),missions:missions.serialize(),ownedItems:[...ownedItems],savedAt:Date.now()};
+ return {player:{x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y},stage7:missionController.snapshot(),found,collectedMarkers:[...collectedMarkers],economy:economy.serialize(),shop:shop.serialize(),survival:survival.serialize(),missions:missions.serialize(),ownedItems:[...ownedItems],savedAt:Date.now()};
 }
 function restoreSave(){
  const data=saveSystem.load();
  if(!data||!data.player||!Number.isFinite(data.player.x)||!Number.isFinite(data.player.z)||!Number.isInteger(data.found)||data.found<0||data.found>5||(data.survival!==undefined&&!SurvivalSystem.isValidState(data.survival))||!economy.restore(data.economy)||!missions.restore(data.missions)||!shop.restore(data.shop??{bike:Array.isArray(data.ownedItems)&&data.ownedItems.includes('bike')?1:0}))return false;
+ if(data.stage7&&!missionController.restore(data.stage7))return false;
  if(data.survival)survival.restore(data.survival);
  player.position.set(THREE.MathUtils.clamp(data.player.x,-244,244),Number.isFinite(data.player.y)?data.player.y:0,THREE.MathUtils.clamp(data.player.z,-244,244));
  player.rotation.y=Number.isFinite(data.player.yaw)?data.player.yaw:0;
@@ -168,7 +173,7 @@ function updateInteractions(){interactions.clear();if(interiorManager?.active){c
  const current=interactions.update(player.position);vehicleHUD.setInteraction(current?.label??'HEREKET',Boolean(current)&&!activeVehicle&&!busPassenger);}
 function updateHUD(){updateSurvivalHUD();const position=focusPosition(),inside=interiorManager?.active;locationLabel.textContent=inside?inside.name+' · '+(inside.floorIndex+1)+'-nji gat':locationName(position);document.querySelector('#mini-map').style.display='';stateLabel.textContent=activeVehicle?'Ulag sürýär':busPassenger?'Awtobusda ýolagçy':isSitting?'Dynç alýar':inside?'Binanyň içinde':'Pyýada';vehicleHUD.updateSpeed(activeVehicle?.speed??busPassenger?.speed??0);if(inside)miniMap.updateInterior(position,inside,inside.floorIndex);else miniMap.update(position,traffic.vehicles.map(e=>e.vehicle),buses.stops);updateProgressHUD();}
 let fpsFrames=0,fpsTime=0,saveElapsed=0;
-function animate(){requestAnimationFrame(animate);const now=performance.now();performanceMonitor.recordFrame(now);const dt=Math.min(clock.getDelta(),.04),focus=focusPosition();survival.update(dt,{running:running&&!isSitting&&!activeVehicle&&!busPassenger,resting:isSitting});saveElapsed+=dt;if(saveElapsed>=8){saveElapsed=0;saveSystem.save(captureSave());}dayNight.update(dt);weather.update(dt,focus);trafficLights.update(dt);traffic.update(dt,focus);buses.update(dt);npcs.update(dt,focus,dayNight.time,buses);interiorManager?.update(dt);updatePlayer(dt);if(uiScheduler.update(dt)){updateInteractions();updateHUD();}updateCamera(dt);audio.updateVehicle(activeVehicle?.speed??0);fpsFrames++;fpsTime+=dt;if(fpsTime>=1){const fps=Math.round(fpsFrames/fpsTime);fpsLabel.textContent=fps+' FPS';const nextQuality=qualityGovernor.update(fps,graphicsQuality);if(nextQuality){setGraphicsQuality(nextQuality);message.textContent='FPS peseldi: grafika awtomatiki '+GRAPHICS_QUALITY[nextQuality].label+' derejesine geçirildi.';}fpsFrames=0;fpsTime=0;}if(!diagnosticsPanel.hidden&&now-diagnosticsLastRefresh>1000){refreshDiagnostics();diagnosticsLastRefresh=now;}district.update(camera);renderer.render(scene,camera);}
+function animate(){requestAnimationFrame(animate);const now=performance.now();performanceMonitor.recordFrame(now);const dt=Math.min(clock.getDelta(),.04),focus=focusPosition();survival.update(dt,{running:running&&!isSitting&&!activeVehicle&&!busPassenger,resting:isSitting});saveElapsed+=dt;if(saveElapsed>=8){saveElapsed=0;saveSystem.save(captureSave());}dayNight.update(dt);weather.update(dt,focus);trafficLights.update(dt);traffic.update(dt,focus);buses.update(dt);npcs.update(dt,focus,dayNight.time,buses);interiorManager?.update(dt);updatePlayer(dt);missionController.update({x:focusPosition().x,z:focusPosition().z,inVehicle:Boolean(activeVehicle)},dayNight.time);if(uiScheduler.update(dt)){updateInteractions();updateHUD();}updateCamera(dt);audio.updateVehicle(activeVehicle?.speed??0);fpsFrames++;fpsTime+=dt;if(fpsTime>=1){const fps=Math.round(fpsFrames/fpsTime);fpsLabel.textContent=fps+' FPS';const nextQuality=qualityGovernor.update(fps,graphicsQuality);if(nextQuality){setGraphicsQuality(nextQuality);message.textContent='FPS peseldi: grafika awtomatiki '+GRAPHICS_QUALITY[nextQuality].label+' derejesine geçirildi.';}fpsFrames=0;fpsTime=0;}if(!diagnosticsPanel.hidden&&now-diagnosticsLastRefresh>1000){refreshDiagnostics();diagnosticsLastRefresh=now;}district.update(camera);renderer.render(scene,camera);}
 animate();loading.remove();
 const times=[7.5,12,17.5,21.5,2.5];let timeIndex=1,speedIndex=0;timeButton.addEventListener('click',()=>{timeIndex=(timeIndex+1)%times.length;dayNight.setTime(times[timeIndex]);});const speeds=[.025,.07,.16];speedButton.addEventListener('click',()=>{speedIndex=(speedIndex+1)%speeds.length;dayNight.setSpeed(speeds[speedIndex]);speedButton.textContent=['1×','3×','6×'][speedIndex];});
 const zone=document.querySelector('#joystick-zone'),base=document.querySelector('#joystick-base'),stick=document.querySelector('#joystick-stick');let joyPointer=null,lookPointer=null,lastX=0,lastY=0;
