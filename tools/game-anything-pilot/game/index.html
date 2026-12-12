@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>Ashgabat Mission Pilot</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar" data-ga-hud="critical">
+      <div>
+        <p class="eyebrow">ASHGABAT OPEN WORLD · ISOLATED QA PILOT</p>
+        <h1>Ashgabat Mission Pilot</h1>
+        <p class="subtitle">A short mission-flow test. This is not the full 3D city.</p>
+      </div>
+      <div class="progress-card" aria-live="polite">
+        <span>Mission progress</span>
+        <strong id="progress-value">0 / 3</strong>
+      </div>
+    </header>
+
+    <section class="world-panel" data-ga-world data-ga-art-stage aria-label="Mission route">
+      <div class="sky-glow" aria-hidden="true"></div>
+      <div class="route-line" aria-hidden="true"></div>
+      <div class="landmark world-object" data-ga-world-object="landmark">
+        <span class="object-icon" aria-hidden="true">◆</span>
+        <span>Landmark</span>
+      </div>
+      <div class="resident world-object" data-ga-world-object="resident">
+        <span class="object-icon" aria-hidden="true">●</span>
+        <span>Resident</span>
+      </div>
+      <div class="building world-object" data-ga-world-object="building">
+        <span class="object-icon" aria-hidden="true">▰</span>
+        <span>Building</span>
+      </div>
+      <div class="player-marker" id="player-marker" aria-label="Player position">P</div>
+      <p class="world-caption">TEST DISTRICT · THREE OBJECTIVE POINTS</p>
+    </section>
+
+    <section class="mission-panel">
+      <div class="mission-copy">
+        <p class="eyebrow">CURRENT OBJECTIVE</p>
+        <h2 id="objective-title">Reach the landmark</h2>
+        <p id="objective-description">Move to the marked landmark to begin the mission.</p>
+        <p id="feedback" data-ga-feedback role="status" aria-live="polite">Mission ready. Start the run to begin.</p>
+      </div>
+      <div class="action-area" id="actions" aria-label="Available mission actions"></div>
+    </section>
+
+    <footer class="footnote">
+      <span>Deterministic rules · Seeded reset · Synchronous actions</span>
+      <span id="turn-counter">Turn 0</span>
+    </footer>
+  </main>
+
+  <script src="ga-kernel.js"></script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
