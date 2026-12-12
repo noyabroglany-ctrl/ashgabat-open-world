@@ -67,6 +67,7 @@ render();
 // Game-Anything's declared idle time input must advance the serializable state.
 // The turn counter makes this progression observable to both the player and verifier.
 window.setInterval(() => {
+  if (document.documentElement.dataset.gaState !== "playing") return;
   if (window.__GA__.status() !== "playing") return;
   if (window.__GA__.legalActions().some((action) => action.id === "wait" && action.idle)) {
     window.__GA__.step("wait");
