@@ -5,19 +5,27 @@ import { MISSION_DEFINITIONS } from './MissionRegistry.js';
 import { objectiveReached } from './MissionObjectives.js';
 export class MissionController {
   constructor({ root, scene, economy, definitions = MISSION_DEFINITIONS, onChange = () => {} }) {
-    this.economy = economy; this.onChange = onChange; this.manager = new MissionManager(definitions, { onComplete: ({ mission, reward }) => { this.ui?.notify('Wezipe tamamlandy · +' + reward.money + ' TMT · +' + reward.xp + ' XP'); this.onChange({ type: 'complete', mission, reward }); } });
+    this.economy = economy; this.onChange = onChange;
+    this.manager = new MissionManager(definitions, { onComplete: ({ mission, reward }) => {
+      if (reward.money && this.economy?.add) this.economy.add(reward.money);
+      this.ui?.notify('Wezipe tamamlandy · +' + reward.money + ' TMT · +' + reward.xp + ' XP');
+      this.onChange({ type: 'complete', mission, reward });
+      const next = (mission.unlocks ?? []).find((id) => this.manager.states[id] === 'Available');
+      if (next) this.manager.start(next);
+      this.refreshMarker(); this.ui?.render();
+    } });
     this.markers = new MissionMarkers(scene); this.ui = new MissionUI(root, this.manager);
     this.manager.start(definitions.find((item) => !item.sideQuest)?.id);
     this.refreshMarker(); this.ui.render();
   }
   record(type, payload = {}, amount = 1) { const changed = this.manager.record(type, payload, amount); if (changed) { this.refreshMarker(); this.ui.render(); } return changed; }
   update(position, time = 0) {
-    const mission = this.manager.active; if (!mission) return;
-    for (const objective of mission.objectives) {
+    const mission = this.manager.active;
+    if (mission) for (const objective of mission.objectives) {
       if (objective.type === 'ReachLocation' && objectiveReached(objective, position)) this.record('ReachLocation', { objectiveId: objective.id });
       if (objective.type === 'DriveToLocation' && objectiveReached(objective, position) && position?.inVehicle) this.record('DriveToLocation', { objectiveId: objective.id });
-      if (objective.type === 'VisitMultipleLocations') for (const location of objective.locations ?? []) {
-        const key = objective.id + ':' + location.x + ':' + location.z;
+      if (objective.type === 'VisitMultipleLocations') for (const [index, location] of (objective.locations ?? []).entries()) {
+        const key = objective.id + ':' + index;
         if (!this.visited?.has(key) && objectiveReached({ location, radius: location.radius }, position)) { this.visited ??= new Set(); this.visited.add(key); this.record('VisitMultipleLocations', { objectiveId: objective.id }); }
       }
       if (objective.type === 'WaitUntilTime' && Number.isFinite(objective.hour) && time >= objective.hour) this.record('WaitUntilTime', { objectiveId: objective.id });
@@ -30,6 +38,6 @@ export class MissionController {
     for (const objective of mission.objectives) for (const [index, location] of (objective.locations ?? []).entries()) this.markers.set(mission.id + ':' + objective.id + ':' + index, location);
   }
   snapshot() { return this.manager.snapshot(); }
-  restore(snapshot) { const ok = this.manager.restore(snapshot); if (ok) { this.refreshMarker(); this.ui.render(); } return ok; }
+  restore(snapshot) { const ok = this.manager.restore(snapshot); if (ok) { this.visited = new Set(); this.refreshMarker(); this.ui.render(); } return ok; }
   dispose() { this.markers.dispose(); this.ui.dispose(); }
 }
