@@ -1,0 +1,59 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #0b1220;
+  color: #edf2f7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(circle at 50% 0%, #24334c 0, #111827 46%, #090f1b 100%); }
+button { font: inherit; }
+.app { width: min(1120px, 100%); min-height: 100vh; margin: 0 auto; padding: clamp(16px, 4vw, 36px); display: flex; flex-direction: column; gap: 22px; }
+.topbar { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+.eyebrow { margin: 0 0 8px; color: #8fb6df; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
+h1 { margin: 0; font-size: clamp(26px, 5vw, 42px); letter-spacing: -.04em; }
+.subtitle { margin: 8px 0 0; color: #aab8ca; }
+.progress-card { min-width: 120px; padding: 12px 16px; border: 1px solid #3a506d; border-radius: 14px; background: #172338; text-align: right; }
+.progress-card span { display: block; color: #9eafc4; font-size: 12px; }
+.progress-card strong { display: block; margin-top: 4px; font-size: 22px; }
+.world-panel { position: relative; min-height: 310px; overflow: hidden; border: 1px solid #334963; border-radius: 22px; background: linear-gradient(180deg, #203751 0%, #2b4354 55%, #192c3b 56%, #111d2a 100%); isolation: isolate; }
+.sky-glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 24%, rgba(161, 199, 230, .25), transparent 55%); }
+.route-line { position: absolute; left: 12%; right: 12%; top: 55%; height: 4px; border-radius: 9px; background: linear-gradient(90deg, #80b8da, #d8bd82); box-shadow: 0 0 18px rgba(128, 184, 218, .45); }
+.world-object { position: absolute; top: 31%; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 90px; color: #e8eff7; font-size: 13px; font-weight: 700; text-shadow: 0 2px 8px #102030; transition: opacity .2s, transform .2s; }
+.landmark { left: 8%; }
+.resident { left: 50%; transform: translateX(-50%); }
+.building { right: 8%; }
+.object-icon { display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid #9dbad0; border-radius: 16px; background: #2c4d68; color: #e6c78b; font-size: 27px; box-shadow: 0 10px 26px rgba(0,0,0,.25); }
+.landmark .object-icon { border-radius: 50%; }
+.resident .object-icon { border-radius: 50%; background: #386b64; color: #c4eadb; }
+.building .object-icon { border-radius: 10px 10px 4px 4px; background: #625b56; color: #f3d7aa; }
+.world-object.completed { opacity: .55; }
+.world-object.completed .object-icon { outline: 3px solid #79c7a2; }
+.player-marker { position: absolute; top: calc(55% - 19px); left: 8%; z-index: 2; display: grid; place-items: center; width: 38px; height: 38px; border: 3px solid #fff; border-radius: 50%; background: #d18a43; color: #101827; font-weight: 900; box-shadow: 0 0 0 7px rgba(209,138,67,.18); transition: left .35s ease; }
+.player-marker.finished { background: #65bd93; }
+.world-caption { position: absolute; left: 18px; bottom: 12px; margin: 0; color: #a9bac9; font-size: 10px; font-weight: 800; letter-spacing: .15em; }
+.mission-panel { display: grid; grid-template-columns: 1.2fr 1fr; gap: 22px; padding: 22px; border: 1px solid #334963; border-radius: 18px; background: rgba(20, 32, 49, .92); }
+.mission-copy h2 { margin: 0; font-size: clamp(21px, 3vw, 28px); }
+.mission-copy > p:not(.eyebrow) { color: #b5c2d1; line-height: 1.5; }
+#feedback { min-height: 42px; margin-bottom: 0; padding: 10px 12px; border-left: 3px solid #79c7a2; border-radius: 4px; background: rgba(121,199,162,.08); color: #c6ead8; }
+.action-area { display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.mission-action { min-height: 52px; padding: 12px 16px; border: 1px solid #7395b5; border-radius: 12px; background: linear-gradient(135deg, #315777, #27425e); color: #fff; font-weight: 750; text-align: left; cursor: pointer; }
+.mission-action:hover { border-color: #b9d7ee; background: #3b6486; }
+.mission-action:focus-visible { outline: 3px solid #e6c78b; outline-offset: 3px; }
+.complete-note { margin: 0; padding: 12px; border-radius: 10px; background: rgba(121,199,162,.12); color: #bde8d1; }
+.footnote { display: flex; justify-content: space-between; gap: 12px; color: #8193a9; font-size: 11px; }
+@media (max-width: 680px) {
+  .topbar { align-items: flex-start; flex-direction: column; }
+  .progress-card { width: 100%; text-align: left; }
+  .world-panel { min-height: 270px; }
+  .mission-panel { grid-template-columns: 1fr; padding: 16px; }
+  .world-object { min-width: 70px; font-size: 11px; }
+  .object-icon { width: 46px; height: 46px; }
+  .landmark { left: 3%; }
+  .building { right: 3%; }
+  .route-line { left: 10%; right: 10%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
