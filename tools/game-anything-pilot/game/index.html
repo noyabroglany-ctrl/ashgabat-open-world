@@ -13,7 +13,7 @@
       <div>
         <p class="eyebrow">ASHGABAT OPEN WORLD · ISOLATED QA PILOT</p>
         <h1>Ashgabat Mission Pilot</h1>
-        <p class="subtitle">A short mission-flow test. This is not the full 3D city.</p>
+        <p class="subtitle">A short mission-flow test. Not the full 3D city.</p>
       </div>
       <div class="progress-card" aria-live="polite">
         <span>Mission progress</span>
@@ -21,37 +21,69 @@
       </div>
     </header>
 
-    <section class="world-panel" data-ga-world data-ga-art-stage aria-label="Mission route">
-      <div class="sky-glow" aria-hidden="true"></div>
-      <div class="route-line" aria-hidden="true"></div>
-      <div class="landmark world-object" data-ga-world-object="landmark">
-        <span class="object-icon" aria-hidden="true">◆</span>
-        <span>Landmark</span>
-      </div>
-      <div class="resident world-object" data-ga-world-object="resident">
-        <span class="object-icon" aria-hidden="true">●</span>
-        <span>Resident</span>
-      </div>
-      <div class="building world-object" data-ga-world-object="building">
-        <span class="object-icon" aria-hidden="true">▰</span>
-        <span>Building</span>
-      </div>
-      <div class="player-marker" id="player-marker" aria-label="Player position">P</div>
-      <p class="world-caption">TEST DISTRICT · THREE OBJECTIVE POINTS</p>
+    <section class="world-panel" data-ga-world data-ga-art-stage aria-label="Interactive mission district">
+      <svg class="world-surface" data-ga-world-surface viewBox="0 0 1000 560" preserveAspectRatio="none" role="group" aria-label="Mission district map">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#294967"/>
+            <stop offset=".62" stop-color="#58798b"/>
+            <stop offset="1" stop-color="#263f4e"/>
+          </linearGradient>
+          <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#536e67"/>
+            <stop offset="1" stop-color="#192f37"/>
+          </linearGradient>
+          <linearGradient id="route" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#e8c98d"/>
+            <stop offset=".5" stop-color="#9fd1df"/>
+            <stop offset="1" stop-color="#e8c98d"/>
+          </linearGradient>
+        </defs>
+        <rect width="1000" height="560" fill="url(#sky)"/>
+        <circle cx="790" cy="110" r="58" fill="#f1d6a0" opacity=".72"/>
+        <path d="M0 300 Q170 260 330 310 T660 300 T1000 290 V560 H0Z" fill="url(#ground)"/>
+        <path d="M0 440 Q250 410 500 440 T1000 430" fill="none" stroke="#78918a" stroke-width="5" opacity=".4"/>
+        <path class="route-line" d="M130 410 H870" fill="none" stroke="url(#route)" stroke-width="8" stroke-linecap="round"/>
+        <g class="world-object" id="landmark" data-ga-world-object="landmark" tabindex="0" role="button" aria-label="Reach the landmark">
+          <circle class="object-shape landmark-shape" cx="150" cy="245" r="58"/>
+          <path d="M150 175 L164 222 L212 238 L164 254 L150 302 L136 254 L88 238 L136 222Z" fill="#e8c98d" stroke="#fff0c9" stroke-width="5"/>
+          <text x="150" y="340">Landmark</text>
+        </g>
+        <g class="world-object" id="resident" data-ga-world-object="resident" tabindex="0" role="button" aria-label="Speak with the resident">
+          <circle class="object-shape resident-shape" cx="500" cy="245" r="58"/>
+          <circle cx="500" cy="222" r="24" fill="#d7e9d9"/>
+          <path d="M456 285 Q460 246 500 246 Q540 246 544 285Z" fill="#b8d9cf" stroke="#e4f2eb" stroke-width="5"/>
+          <text x="500" y="340">Resident</text>
+        </g>
+        <g class="world-object" id="building" data-ga-world-object="building" tabindex="0" role="button" aria-label="Enter the building">
+          <rect class="object-shape building-shape" x="810" y="190" width="120" height="112" rx="8"/>
+          <path d="M792 198 L870 145 L948 198Z" fill="#d4b78c" stroke="#f1dfc2" stroke-width="5"/>
+          <rect x="858" y="238" width="26" height="64" rx="4" fill="#253c4b"/>
+          <rect x="825" y="215" width="20" height="22" fill="#9fc5d4"/>
+          <rect x="895" y="215" width="20" height="22" fill="#9fc5d4"/>
+          <text x="870" y="340">Building</text>
+        </g>
+        <g class="player-marker" id="player-marker" aria-label="Player position" transform="translate(150 410)">
+          <circle r="26" fill="#d18a43" stroke="#fff" stroke-width="6"/>
+          <text x="0" y="9">P</text>
+        </g>
+        <text class="world-caption" x="34" y="520">TEST DISTRICT · THREE OBJECTIVES</text>
+        <text class="complete-note" id="complete-note" x="500" y="485" visibility="hidden">MISSION COMPLETE · 3 / 3</text>
+      </svg>
     </section>
 
     <section class="mission-panel">
       <div class="mission-copy">
         <p class="eyebrow">CURRENT OBJECTIVE</p>
         <h2 id="objective-title">Reach the landmark</h2>
-        <p id="objective-description">Move to the marked landmark to begin the mission.</p>
-        <p id="feedback" data-ga-feedback role="status" aria-live="polite">Mission ready. Start the run to begin.</p>
+        <p id="objective-description">Select the highlighted place in the district.</p>
+        <p id="feedback" data-ga-feedback role="status" aria-live="polite">Mission ready. Start to begin.</p>
       </div>
-      <div class="action-area" id="actions" aria-label="Available mission actions"></div>
+      <p class="action-hint">Choose the highlighted place on the map.</p>
     </section>
 
     <footer class="footnote">
-      <span>Deterministic rules · Seeded reset · Synchronous actions</span>
+      <span>Seeded rules · Instant actions · Repeatable reset</span>
       <span id="turn-counter">Turn 0</span>
     </footer>
   </main>
