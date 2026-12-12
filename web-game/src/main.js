@@ -73,6 +73,7 @@ let doorOpen=false,isSitting=false,activeVehicle=null,busPassenger=null,found=0,
 const input={x:0,y:0},clock=new THREE.Clock(),target=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),raycaster=new THREE.Raycaster(),collidableMeshes=[];
 const economy=new EconomyManager({initialBalance:250}),shop=new ShopSystem(),survival=new SurvivalSystem();
 const saveManager=new SaveManager(),loadManager=new LoadManager(saveManager),playerProfile=new PlayerProfile(),gameSettings=new GameSettings();
+gameSettings.update({graphicsQuality,soundEnabled:audio.enabled,dayNight:{time:dayNight.time,speed:dayNight.speed,paused:dayNight.paused}});
 const inventoryRegistry=new InventoryRegistry(),inventory=new InventoryManager(inventoryRegistry),inventoryUI=new InventoryUI(root,inventory,economy);
 const shopPanel=document.querySelector('#shop-panel');
 function updateSurvivalHUD(){
@@ -166,17 +167,24 @@ function applyGameSettings(){
  dayNight.setTime(s.dayNight.time);dayNight.setSpeed(s.dayNight.speed);dayNight.paused=s.dayNight.paused;
 }
 navigation.setWaypoint('marker-0');
-await saveManager.initialize();await saveManager.importLegacy();await restoreSave();
-const firstUncollected=markers.findIndex(marker=>marker.visible);if(firstUncollected>=0)navigation.setWaypoint('marker-'+firstUncollected);else navigation.clear();
-const saveUI=new SaveUI(root,saveManager,{
- onSave:async(id)=>{const result=await saveManager.save(id,captureSave(),{overwrite:true});message.textContent=result.ok?'Oýun ýatda saklandy.':'Ýatda saklamak başartmady.';if(result.ok)saveUI.close();},
- onLoad:async(id)=>{const ok=await restoreSave(id);message.textContent=ok?'Ýatda saklanan oýun ýüklendi.':'Saklanan oýun tapylmady ýa-da nädogry.';if(ok)saveUI.close();},
- onNewGame:async()=>{await saveManager.clearAll();location.reload();},
- onSettings:(patch)=>{if(patch==='read')return gameSettings.snapshot();const ok=gameSettings.update(patch);if(ok)applyGameSettings();return ok;},
- onProfile:()=>playerProfile.snapshot()
-});
-document.querySelector('#save-button').addEventListener('click',()=>saveUI.open('save'));
-document.querySelector('#load-button').addEventListener('click',()=>saveUI.open('load'));
+let saveLayerReady=false;
+async function initializeSaveLayer(){
+ try{
+  await saveManager.initialize();await saveManager.importLegacy();await restoreSave();
+  const firstUncollected=markers.findIndex(marker=>marker.visible);if(firstUncollected>=0)navigation.setWaypoint('marker-'+firstUncollected);else navigation.clear();
+  const saveUI=new SaveUI(root,saveManager,{
+   onSave:async(id)=>{const result=await saveManager.save(id,captureSave(),{overwrite:true});message.textContent=result.ok?'Oýun ýatda saklandy.':'Ýatda saklamak başartmady.';if(result.ok)saveUI.close();},
+   onLoad:async(id)=>{const ok=await restoreSave(id);message.textContent=ok?'Ýatda saklanan oýun ýüklendi.':'Saklanan oýun tapylmady ýa-da nädogry.';if(ok)saveUI.close();},
+   onNewGame:async()=>{await saveManager.clearAll();location.reload();},
+   onSettings:(patch)=>{if(patch==='read')return gameSettings.snapshot();const ok=gameSettings.update(patch);if(ok)applyGameSettings();return ok;},
+   onProfile:()=>playerProfile.snapshot()
+  });
+  document.querySelector('#save-button').addEventListener('click',()=>saveUI.open('save'));
+  document.querySelector('#load-button').addEventListener('click',()=>saveUI.open('load'));
+ }catch(error){console.warn('[SaveManager] Initialization failed:',error);message.textContent='Ýatda saklama ulgamy wagtlaýyn elýeterli däl.';}
+ finally{saveLayerReady=true;loading.remove();}
+}
+void initializeSaveLayer();
 document.querySelector('#buy-bike-button').addEventListener('click',()=>{shopPanel.hidden=false;updateShopPanel();});
 document.querySelector('#shop-close').addEventListener('click',()=>{shopPanel.hidden=true;});
 shopPanel.addEventListener('click',(event)=>{
@@ -212,11 +220,11 @@ function updateInteractions(){interactions.clear();if(interiorManager?.active){c
  if(Math.hypot(-32.5-player.position.x,33.5-player.position.z)<3.2)addInteraction({x:-32.5,z:33.5},'DÜKANA GIR',3.2,()=>{doorOpen=!doorOpen;doorPivot.rotation.y=doorOpen?-.95:0;if(doorOpen){shopPanel.hidden=false;updateShopPanel();return 'Dükana girdiňiz. Haryt saýlaň.';}shopPanel.hidden=true;return 'Dükanyň gapysy ýapyldy.';});}
  const current=interactions.update(player.position);vehicleHUD.setInteraction(current?.label??'HEREKET',Boolean(current)&&!activeVehicle&&!busPassenger);}
 function updateHUD(){updateSurvivalHUD();const position=focusPosition(),inside=interiorManager?.active;locationLabel.textContent=inside?inside.name+' · '+(inside.floorIndex+1)+'-nji gat':locationName(position);document.querySelector('#mini-map').style.display='';stateLabel.textContent=activeVehicle?'Ulag sürýär':busPassenger?'Awtobusda ýolagçy':isSitting?'Dynç alýar':inside?'Binanyň içinde':'Pyýada';vehicleHUD.updateSpeed(activeVehicle?.speed??busPassenger?.speed??0);miniMap.setMissionMarkers(missionController.getMarkerPoints());if(inside)miniMap.updateInterior(position,inside,inside.floorIndex);else miniMap.update(position,traffic.vehicles.map(e=>e.vehicle),buses.stops);updateProgressHUD();}
-let fpsFrames=0,fpsTime=0,saveElapsed=0;
-function animate(){requestAnimationFrame(animate);const now=performance.now();performanceMonitor.recordFrame(now);const dt=Math.min(clock.getDelta(),.04),focus=focusPosition();survival.update(dt,{running:running&&!isSitting&&!activeVehicle&&!busPassenger,resting:isSitting});saveElapsed+=dt;if(saveElapsed>=8){saveElapsed=0;saveManager.save('autosave',captureSave(),{overwrite:true});}dayNight.update(dt);weather.update(dt,focus);trafficLights.update(dt);traffic.update(dt,focus);buses.update(dt);npcs.update(dt,focus,dayNight.time,buses);interiorManager?.update(dt);updatePlayer(dt);
+let fpsFrames=0,fpsTime=0,saveElapsed=0,saveLayerReady=false;
+function animate(){requestAnimationFrame(animate);const now=performance.now();performanceMonitor.recordFrame(now);const dt=Math.min(clock.getDelta(),.04),focus=focusPosition();survival.update(dt,{running:running&&!isSitting&&!activeVehicle&&!busPassenger,resting:isSitting});if(saveLayerReady){saveElapsed+=dt;if(saveElapsed>=8){saveElapsed=0;void saveManager.save('autosave',captureSave(),{overwrite:true});}}dayNight.update(dt);weather.update(dt,focus);trafficLights.update(dt);traffic.update(dt,focus);buses.update(dt);npcs.update(dt,focus,dayNight.time,buses);interiorManager?.update(dt);updatePlayer(dt);
 // Stage 7: synchronize story objectives with the active world position each frame.
 missionController.update({x:focusPosition().x,z:focusPosition().z,inVehicle:Boolean(activeVehicle)},dayNight.time);if(uiScheduler.update(dt)){updateInteractions();updateHUD();}updateCamera(dt);audio.updateVehicle(activeVehicle?.speed??0);fpsFrames++;fpsTime+=dt;if(fpsTime>=1){const fps=Math.round(fpsFrames/fpsTime);fpsLabel.textContent=fps+' FPS';const nextQuality=qualityGovernor.update(fps,graphicsQuality);if(nextQuality){setGraphicsQuality(nextQuality);gameSettings.update({graphicsQuality:nextQuality});message.textContent='FPS peseldi: grafika awtomatiki '+GRAPHICS_QUALITY[nextQuality].label+' derejesine geçirildi.';}fpsFrames=0;fpsTime=0;}if(!diagnosticsPanel.hidden&&now-diagnosticsLastRefresh>1000){refreshDiagnostics();diagnosticsLastRefresh=now;}district.update(camera);renderer.render(scene,camera);}
-animate();loading.remove();
+animate();
 const times=[7.5,12,17.5,21.5,2.5];let timeIndex=1,speedIndex=0;timeButton.addEventListener('click',()=>{timeIndex=(timeIndex+1)%times.length;dayNight.setTime(times[timeIndex]);gameSettings.update({dayNight:{time:dayNight.time}});});const speeds=[.025,.07,.16];speedButton.addEventListener('click',()=>{speedIndex=(speedIndex+1)%speeds.length;dayNight.setSpeed(speeds[speedIndex]);gameSettings.update({dayNight:{speed:dayNight.speed}});speedButton.textContent=['1×','3×','6×'][speedIndex];});
 const zone=document.querySelector('#joystick-zone'),base=document.querySelector('#joystick-base'),stick=document.querySelector('#joystick-stick');let joyPointer=null,lookPointer=null,lastX=0,lastY=0;
 function setJoy(e){const r=base.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,limit=36,len=Math.hypot(dx,dy),scale=len>limit?limit/len:1,sx=dx*scale,sy=dy*scale;stick.style.transform='translate('+sx+'px,'+sy+'px)';input.x=sx/limit;input.y=sy/limit;}
