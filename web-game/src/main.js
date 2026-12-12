@@ -184,7 +184,12 @@ async function initializeSaveLayer(){
  }catch(error){console.warn('[SaveManager] Initialization failed:',error);message.textContent='Ýatda saklama ulgamy wagtlaýyn elýeterli däl.';}
  finally{saveLayerReady=true;loading.remove();}
 }
-void initializeSaveLayer();
+void initializeSaveLayer().then(() => {
+  if (new URLSearchParams(globalThis.location?.search ?? '').get('ga') !== '1') return;
+  return import('./qa/GameAnythingBridge.js').then(({ installGameAnythingBridge }) => {
+    installGameAnythingBridge({ player, missionController, economy, playerProfile, interactions });
+  });
+}).catch((error) => console.warn('[Game-Anything] Bridge initialization failed:', error));
 document.querySelector('#buy-bike-button').addEventListener('click',()=>{shopPanel.hidden=false;updateShopPanel();});
 document.querySelector('#shop-close').addEventListener('click',()=>{shopPanel.hidden=true;});
 shopPanel.addEventListener('click',(event)=>{
