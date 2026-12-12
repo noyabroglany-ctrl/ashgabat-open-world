@@ -41,3 +41,41 @@ test('visited multi-location targets remain completed after save and restore', (
   first.dispose();
   second.dispose();
 });
+
+test('legacy Stage 7 saves infer already-counted visit locations', () => {
+  const definitions = [{
+    id: 'legacy-walk', title: 'Köne save', objectives: [{
+      id: 'places', type: 'VisitMultipleLocations', title: 'Iki nokat', target: 2,
+      locations: [{ x: 0, z: 0, radius: 2 }, { x: 10, z: 0, radius: 2 }]
+    }]
+  }];
+  const first = new MissionController({ root: null, scene: new THREE.Scene(), definitions });
+  first.update({ x: 0, z: 0 }, 12);
+  const legacySave = first.snapshot();
+  delete legacySave.visited;
+
+  const restored = new MissionController({ root: null, scene: new THREE.Scene(), definitions });
+  assert.equal(restored.restore(legacySave), true);
+  restored.update({ x: 0, z: 0 }, 12);
+  assert.equal(restored.manager.progress['legacy-walk'].values.places, 1);
+  first.dispose();
+  restored.dispose();
+});
+
+test('repeatable visit-location quests can be completed again', () => {
+  const definitions = [
+    { id: 'story', title: 'Hekaýa', objectives: [{ id: 'talk', type: 'TalkToNPC', target: 1 }] },
+    { id: 'repeat', title: 'Gaýtalanýan gezelenç', sideQuest: true, repeatable: true, objectives: [{
+      id: 'places', type: 'VisitMultipleLocations', title: 'Bir nokat', target: 1,
+      locations: [{ x: 0, z: 0, radius: 2 }]
+    }] }
+  ];
+  const controller = new MissionController({ root: null, scene: new THREE.Scene(), definitions });
+  assert.equal(controller.manager.start('repeat'), true);
+  controller.update({ x: 0, z: 0 }, 12);
+  assert.equal(controller.manager.states.repeat, 'Available');
+  assert.equal(controller.manager.start('repeat'), true);
+  controller.update({ x: 0, z: 0 }, 12);
+  assert.equal(controller.manager.states.repeat, 'Available');
+  controller.dispose();
+});
