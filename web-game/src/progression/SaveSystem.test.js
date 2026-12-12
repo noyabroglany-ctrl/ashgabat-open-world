@@ -1,17 +1,5 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { SaveSystem } from './SaveSystem.js';
-
-function storage(){const data=new Map();return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};}
-test('save system round-trips a versioned game snapshot',()=>{
- const store=storage(),save=new SaveSystem(store);
- const snapshot={player:{x:12,z:-4},money:300,missions:{activeId:'a'}};
- assert.equal(save.save(snapshot),true);
- assert.deepEqual(save.load(),{version:1,...snapshot});
-});
-test('save system handles corrupt data and invalid snapshots safely',()=>{
- const store=storage(),save=new SaveSystem(store);
- assert.equal(save.save({player:{x:Infinity,z:0}}),false);
- store.setItem('ashgabat.openworld.save.v1','{bad json');
- assert.equal(save.load(),null);
-});
+import test from 'node:test';import assert from 'node:assert/strict';import {SaveSystem} from './SaveSystem.js';
+function storage(){const d=new Map();return {getItem:k=>d.get(k)??null,setItem:(k,v)=>d.set(k,v),removeItem:k=>d.delete(k)};}
+test('writes version 2 and retains Stage 1-7 and economy fields',()=>{const s=new SaveSystem(storage()),snapshot={player:{x:12,z:-4},stage7:{activeId:'a'},economyV2:{wallet:{balance:300}},inventoryV1:{version:1,items:[],equipped:{}}};assert.equal(s.save(snapshot),true);assert.deepEqual(s.load(),{...snapshot,version:2});});
+test('reads old version 1 saves and rejects corrupt data',()=>{const store=storage(),s=new SaveSystem(store);store.setItem('ashgabat.openworld.save.v1',JSON.stringify({version:1,player:{x:1}}));assert.deepEqual(s.load(),{version:1,player:{x:1}});store.setItem('ashgabat.openworld.save.v1','{bad');assert.equal(s.load(),null);});
+test('rejects invalid snapshots safely',()=>{const s=new SaveSystem(storage());assert.equal(s.save({x:Infinity}),false);assert.equal(s.save([]),false);});

@@ -20,10 +20,13 @@ import { VehicleHUD } from './ui/VehicleHUD.js';
 import { InteriorManager } from './interiors/InteriorManager.js';
 import { MissionEngine } from './progression/MissionEngine.js';
 import { MissionController } from './missions/MissionController.js';
-import { EconomySystem } from './progression/EconomySystem.js';
 import { ShopSystem } from './progression/ShopSystem.js';
 import { SurvivalSystem } from './progression/SurvivalSystem.js';
 import { SaveSystem } from './progression/SaveSystem.js';
+import { EconomyManager } from './economy/EconomyManager.js';
+import { InventoryRegistry } from './inventory/InventoryRegistry.js';
+import { InventoryManager } from './inventory/InventoryManager.js';
+import { InventoryUI } from './inventory/InventoryUI.js';
 import { NavigationSystem } from './progression/NavigationSystem.js';
 const root=document.querySelector('#game-root'),loading=document.querySelector('#loading'),countLabel=document.querySelector('#collect-count'),message=document.querySelector('#message'),complete=document.querySelector('#complete');
 const weatherButton=document.querySelector('#weather-button');
@@ -63,7 +66,8 @@ const benches=[];for(const [x,z] of [[39,39],[61,39],[39,61],[61,61]]){const g=n
 const doorPivot=new THREE.Group();doorPivot.position.set(-32.5,0,33.5);scene.add(doorPivot);const doorFrame=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.6,.18),new THREE.MeshStandardMaterial({color:0xd5c2a0,roughness:.7}));doorFrame.position.set(-33.1,1.3,33.5);scene.add(doorFrame);const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.35,.12),new THREE.MeshStandardMaterial({color:0x76583e,roughness:.7}));door.position.set(.62,1.2,0);doorPivot.add(door);
 let doorOpen=false,isSitting=false,activeVehicle=null,busPassenger=null,found=0,collectedMarkers=[],yaw=0,pitch=.24,running=false;
 const input={x:0,y:0},clock=new THREE.Clock(),target=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),raycaster=new THREE.Raycaster(),collidableMeshes=[];
-const economy=new EconomySystem(250),shop=new ShopSystem(),survival=new SurvivalSystem(),saveSystem=new SaveSystem();
+const economy=new EconomyManager({initialBalance:250}),shop=new ShopSystem(),survival=new SurvivalSystem(),saveSystem=new SaveSystem();
+const inventoryRegistry=new InventoryRegistry(),inventory=new InventoryManager(inventoryRegistry),inventoryUI=new InventoryUI(root,inventory,economy);
 const shopPanel=document.querySelector('#shop-panel');
 function updateSurvivalHUD(){
  const state=survival.snapshot();
@@ -116,12 +120,14 @@ function applyMissionProgress(type,amount=1){
  updateProgressHUD();
 }
 function captureSave(){
- return {player:{x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y},stage7:missionController.snapshot(),found,collectedMarkers:[...collectedMarkers],economy:economy.serialize(),shop:shop.serialize(),survival:survival.serialize(),missions:missions.serialize(),ownedItems:[...ownedItems],savedAt:Date.now()};
+ return {player:{x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y},stage7:missionController.snapshot(),found,collectedMarkers:[...collectedMarkers],economy:economy.serialize(),economyV2:economy.snapshot(),inventoryV1:inventory.snapshot(),shop:shop.serialize(),survival:survival.serialize(),missions:missions.serialize(),ownedItems:[...ownedItems],savedAt:Date.now()};
 }
 function restoreSave(){
  const data=saveSystem.load();
  if(!data||!data.player||!Number.isFinite(data.player.x)||!Number.isFinite(data.player.z)||!Number.isInteger(data.found)||data.found<0||data.found>5||(data.survival!==undefined&&!SurvivalSystem.isValidState(data.survival))||!economy.restore(data.economy)||!missions.restore(data.missions)||!shop.restore(data.shop??{bike:Array.isArray(data.ownedItems)&&data.ownedItems.includes('bike')?1:0}))return false;
  if(data.stage7&&!missionController.restore(data.stage7))return false;
+ if(data.economyV2&&!economy.restore(data.economyV2))return false;
+ if(data.inventoryV1){if(!inventory.restore(data.inventoryV1))return false;}else{const legacyItems=Object.entries(shop.inventory).filter(([,quantity])=>quantity>0).map(([itemId,quantity])=>({itemId,quantity}));if(!inventory.restore({version:1,items:legacyItems,equipped:{}}))return false;}
  if(data.survival)survival.restore(data.survival);
  player.position.set(THREE.MathUtils.clamp(data.player.x,-244,244),Number.isFinite(data.player.y)?data.player.y:0,THREE.MathUtils.clamp(data.player.z,-244,244));
  player.rotation.y=Number.isFinite(data.player.yaw)?data.player.yaw:0;
@@ -144,7 +150,7 @@ shopPanel.addEventListener('click',(event)=>{
  const useButton=event.target.closest('[data-use-item]');
  if(useButton){
   const itemId=useButton.dataset.useItem;
-  if(!shop.use(itemId,survival)){message.textContent='Bu önümi ulanyp bolmaýar: ätiýaç ýok ýa-da görkeziji doly.';updateShopPanel();return;}
+  if(!inventory.get(itemId)||!shop.use(itemId,survival)||!inventory.remove(itemId,1)){message.textContent='Bu önümi ulanyp bolmaýar: ätiýaç ýok ýa-da görkeziji doly.';updateShopPanel();return;}
   message.textContent=(itemId==='water'?'Suw içdiňiz. Suw derejesi dikeldildi.':'Naharlanyp, açlyk derejesini dikeldiňiz.');
   updateProgressHUD();updateShopPanel();saveSystem.save(captureSave());return;
  }
@@ -152,6 +158,7 @@ shopPanel.addEventListener('click',(event)=>{
  if(!button)return;
  const receipt=shop.purchase(button.dataset.shopItem,economy);
  if(!receipt){message.textContent='Bu harydy satyn almak üçin pul ýeterlik däl ýa-da ol eýýäm bar.';updateShopPanel();return;}
+ if(!inventory.add(receipt.id,1)){shop.inventory[receipt.id]-=1;economy.add(receipt.price,'Satyn alyş yzyna gaýtaryldy');message.textContent='Torbada ýer ýok ýa-da haryt goşulmady.';updateShopPanel();return;}
  if(receipt.id==='bike'&&!ownedItems.includes('bike'))ownedItems.push('bike');
  applyMissionProgress('purchase');
  message.textContent=receipt.name+' satyn alyndy. Balans: '+receipt.balance+' TMT.';

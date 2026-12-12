@@ -72,3 +72,23 @@ button { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
 .mission-stage7-panel button{padding:7px 9px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:#29475a;color:#fff;font:700 10px system-ui;touch-action:manipulation}
 .mission-stage7-panel button:disabled{opacity:.4}
 @media(max-height:430px){.mission-stage7-panel{top:88px;max-height:62vh;padding:8px}.mission-stage7-toggle{top:58px}}
+
+/* Stage 8A: lightweight inventory drawer for landscape touch screens. */
+#inventory-button{margin-top:3px}
+.inventory-panel{position:absolute;inset:0;z-index:58;display:grid;place-items:center;padding:12px;background:rgba(2,8,14,.78);pointer-events:auto}
+.inventory-panel[hidden]{display:none}
+.inventory-card{width:min(560px,94vw);max-height:84vh;overflow:auto;padding:14px;border:1px solid rgba(225,237,245,.24);border-radius:14px;background:linear-gradient(145deg,rgba(22,39,52,.98),rgba(8,18,28,.99));color:#f4f6f8;font:500 12px system-ui}
+.inventory-card header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.inventory-card header small{color:#c9ad77;letter-spacing:.12em;font-size:9px}
+.inventory-card h2{margin:3px 0;font-size:20px}
+.inventory-card [data-balance]{font-size:11px;color:#f4d38a}
+.inventory-card button{border:1px solid rgba(255,255,255,.2);border-radius:7px;padding:8px 10px;background:#29475a;color:#fff;font:700 10px system-ui;touch-action:manipulation}
+.inventory-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.inventory-list article{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(255,255,255,.045)}
+.inventory-list article strong,.inventory-list article small{display:block}
+.inventory-list article strong{font-size:12px}
+.inventory-list article small,.inventory-card footer small{margin-top:3px;color:#bfccd5;font-size:9px}
+.inventory-empty{grid-column:1/-1;padding:18px;text-align:center;color:#c3d0d9}
+.inventory-card footer{display:grid;gap:4px;margin-top:12px;padding-top:9px;border-top:1px solid rgba(255,255,255,.12)}
+@media(max-width:560px){.inventory-list{grid-template-columns:1fr}.inventory-card{padding:10px;max-height:86vh}}
+@media(max-height:430px){.inventory-card{max-height:90vh;padding:8px}.inventory-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
