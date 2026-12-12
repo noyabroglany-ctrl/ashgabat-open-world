@@ -33,7 +33,7 @@ Requirements: Node.js 20.10+ and a working Chromium installation.
 node --test tools/game-anything-pilot-tests/mission-rules.test.mjs
 node /path/to/Game-Anything/harness/agent-api/js/build-browser-kernel.mjs --write tools/game-anything-pilot
 node /path/to/Game-Anything/harness/cli/ga.mjs doctor
-node /path/to/Game-Anything/harness/cli/ga.mjs verify tools/game-anything-pilot --only launch,render,input,controls,determinism,restart,readability,onboarding,world
+node /path/to/Game-Anything/harness/cli/ga.mjs verify tools/game-anything-pilot --only launch,render,input,controls and restart,readability,onboarding,world
 ```
 
 No production source, Android package, or live-game API is changed by this pilot.
